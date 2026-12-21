@@ -147,47 +147,48 @@ const SWAP=[[10,2,[5,5]],[10,6,[5,1,1,1,1,1]],[50,5,rep(10,5)],[50,6,[10,10,10,1
 const near=(a,x)=>shuf([a,...shuf([...new Set(x)].filter(v=>v>0&&v!==a)).slice(0,3)]);
 const pairs=()=>{const p=shuf(PAIR);return p.slice(0,5)};
 const G={
- count(i){const P=[[1,5],[5,10],[1,5,10],[5,10,50],[1,10,50,100]][i];const c=P.flatMap(v=>rep(v,v===100?1:R(1,v===50?2:3))).reverse(),a=sum(c);
+ count(i){const T=[[1,5,10],[1,5,10],[1,5,10,50],MON,MON][i],k=[2,R(2,3),3,3,4][i],P=shuf(T).slice(0,k).sort((a,b)=>a-b);const c=P.flatMap(v=>rep(v,v===100?1:R(1,v===50?2:3))).reverse(),a=sum(c);
   return{t:'pick',show:c,say:'這裡一共是多少元？',opts:near(a,[c.length,a+1,a-1,a+5,a-5,a+10]),ans:a,u:'元',why:'從最大的錢開始加：'+c.join(' + ')+' = '+a+'元',demo:c}},
  up(i,p){const[v,n,b]=p;return{t:'pick',show:rep(v,n),say:`${n}${unit(v)}${v}元，可以換成哪一個？`,opts:near(b,MON.slice(1)).sort((x,y)=>x-y),ans:b,coin:1,why:`${n}${unit(v)}${v}元加起來是${b}元，所以換1${unit(b)}${b}元`,demo:rep(v,n)}},
  down(i,p){const[v,n,b]=p;return{t:'pick',show:[b],say:`1${unit(b)}${b}元，可以換幾${unit(v)}${v}元？`,opts:near(n,[1,2,4,5,10,20]).sort((x,y)=>x-y),ans:n,u:unit(v),why:`${n}${unit(v)}${v}元，加起來剛好是${b}元`,demo:rep(v,n)}},
  pay(i){const p=R(...[[3,9],[11,19],[21,49],[51,79],[81,135]][i]),g=R(0,6);return{t:'tray',g,price:p,say:`${ITEM[g][0]}賣${p}元，請拿出剛剛好的錢。`,target:p,sumOn:1,demo:few(p),why:`${few(p).join(' + ')} = ${p}元`}},
  swap(i,p,x){const[b,n,d]=x;return{t:'tray',show:[b],say:`請把${b}元換成剛好${n}個錢幣。`,target:b,n,sumOn:1,demo:d,why:`${d.join(' + ')} = ${b}元，一共${n}個`}},
- change(i){const[P,a,b]=[[10,2,8],[50,20,45],[50,11,39],[100,55,95],[100,21,79]][i],p=R(a,b),g=R(0,6),c=P-p;return{t:'tray',g,price:p,paid:P,say:`${ITEM[g][0]}賣${p}元，客人給你${P}元。要找客人多少錢？`,target:c,demo:few(c),why:`${P} − ${p} = ${c}元`}}
+ change(i){const[P,a,b]=[[10,1,9],R(0,1)?[20,11,19]:[50,11,39],[50,20,45],[100,55,95],[100,21,79]][i],p=R(a,b),g=R(0,6),c=P-p;return{t:'tray',g,price:p,paid:P,say:`${ITEM[g][0]}賣${p}元，客人給你${P}元。要找客人多少錢？`,target:c,demo:few(c),why:`${P} − ${p} = ${c}元`}}
 };
+const dist=(a,b,n)=>shuf(Array.from({length:b-a+1},(_,i)=>a+i)).slice(0,n),asc=a=>a.sort((x,y)=>x-y),one=a=>a[R(0,a.length-1)],uniq=(f,n)=>{const o=[],k=new Set;for(let t=0;o.length<n&&t<300;t++){const x=f(),j=JSON.stringify(x);if(!k.has(j)){k.add(j);o.push(x)}}return o};
 const KG={
  find(){return shuf(MON).map((v,i)=>({t:'pick',coin:1,say:`哪一${unit(v)}是${v}元？`,opts:near(v,MON).slice(0,9).filter((o,j,a)=>i>2||o===v||a.filter(x=>x!==v).indexOf(o)<2),ans:v,why:`這${unit(v)}就是${v}元`,demo:[v]}))},
- ones(){return[R(1,2),3,R(4,5),R(6,7),R(8,10)].map(n=>{const g=R(0,9);return{t:'tray',g,price:n,bank:[1],target:n,sumOn:1,say:`${ITEM[g][0]}賣${n}元，請放${n}個1元。`,why:`數到${n}，就是${n}元`,demo:rep(1,n)}})},
- five(){const T={t:'tray',show:[5],bank:[1],target:5,sumOn:1,say:'老闆有1個5元。放5個1元，跟他換！',why:'5個1元，換到1個5元',demo:rep(1,5)},Q=o=>({t:'pick',grp:1,show:[5],say:'哪一盤可以換5元？數數看。',opts:shuf(o),ans:5,why:'這一盤有5個1元，可以換1個5元',demo:rep(1,5)});
-  return[T,Q([2,5]),{t:'pick',coin:1,show:rep(1,5),say:'5個1元，可以換哪一個？',opts:[1,5,10],ans:5,why:'5個1元，換1個5元',demo:rep(1,5)},Q([3,5,4]),{...T,say:'再換一次！要放幾個1元，才能換5元？'}]},
- more(){const a=R(1,2),b=a+R(2,3);return[[[1],[5]],[rep(1,a),rep(1,b)],shuf([[[5],[10]],[[10],[50]],[[50],[100]]])[0],[rep(1,R(2,4)),[5]],[rep(1,R(3,5)),[10]]].map(([x,y],i)=>{const z=shuf([x,y]),w=z.indexOf(y);
+ ones(){return asc(dist(1,10,5)).map(n=>{const g=R(0,15);return{t:'tray',g,price:n,bank:[1],target:n,sumOn:1,say:`${ITEM[g][0]}賣${n}元，請放${n}個1元。`,why:`數到${n}，就是${n}元`,demo:rep(1,n)}})},
+ five(){const T=t=>({t:'tray',show:[5],bank:[1],target:5,sumOn:1,say:t,why:'5個1元，換到1個5元',demo:rep(1,5)}),Q=()=>({t:'pick',grp:1,show:[5],say:'哪一盤可以換5元？數數看。',opts:shuf([5,...shuf([2,3,4,6,7]).slice(0,R(1,2))]),ans:5,why:'這一盤有5個1元，可以換1個5元',demo:rep(1,5)});
+  return shuf([T('老闆有1個5元。放5個1元，跟他換！'),Q(),{t:'pick',coin:1,show:rep(1,5),say:'5個1元，可以換哪一個？',opts:shuf([1,5,10]),ans:5,why:'5個1元，換1個5元',demo:rep(1,5)},Q(),T('要放幾個1元，才能換5元？自己數數看。')])},
+ more(){const P=()=>{const t=R(0,3);if(!t){const[a,b]=asc(shuf(MON).slice(0,2));return[[a],[b]]}if(t===1){const a=R(1,4);return[rep(1,a),rep(1,a+R(1,3))]}return t===2?[rep(1,R(2,4)),[5]]:[rep(1,R(3,7)),[10]]};return uniq(P,5).map(([x,y],i)=>{const z=shuf([x,y]),w=z.indexOf(y);
   return{t:'pick',sets:z,say:x.length>1||y.length>1?'哪一盤的錢比較多？':'哪一個錢比較多？',opts:[0,1],ans:w,tips:{[1-w]:`這邊只有${sum(x)}元。另外一邊有${sum(y)}元，比較多。`},why:`${sum(y)}元比${sum(x)}元多`+(x.length>y.length?'。不是看有幾個，要看上面的數字':''),demo:y}})},
- plus5(){return[6,7,8,9,R(6,9)].map((n,i)=>{const g=R(0,9),c=[6,7,8,9].slice(0,n-5);return{t:'tray',g,price:n,pre:[5],bank:[1,5],target:n,sumOn:1,say:`${ITEM[g][0]}賣${n}元。盤子裡有5元了，再放1元，從5數到${n}。`,why:`5、${c.join('、')}，就是${n}元`,demo:[5,...rep(1,n-5)]}})},
- tens(){return[2,3,4,5,R(2,5)].map((n,i)=>{const g=R(0,15);return{t:'tray',g,price:n*10,bank:[10],target:n*10,sumOn:1,say:`${ITEM[g][0]}賣${n*10}元。請放10元，10、20，數到${n*10}。`.replace('10、20，數到20','10、20'),why:`${rep(0,n).map((_,j)=>j*10+10).join('、')}，就是${n*10}元`,demo:rep(10,n)}})},
- ten(){const T={t:'tray',show:[10],target:10,sumOn:1};const F={...T,bank:[5],demo:[5,5],why:'2個5元，換到1個10元'},z=shuf([[5,5],[5],[1,1,1]]),w=z.findIndex(a=>a.length===2);
-  return[{...F,say:'老闆有1個10元。放2個5元，跟他換！'},{t:'pick',coin:1,show:[5,5],say:'2個5元，可以換哪一個？',opts:shuf([1,10,50]),ans:10,tips:{1:'那是1元，太少了。找找看10元。',50:'那是50元，太多了。找找看10元。'},why:'2個5元，換1個10元',demo:[5,5]},
-  {...T,bank:[1],demo:rep(1,10),say:'這次用1元換。放10個1元，換1個10元！',why:'10個1元，換到1個10元'},{t:'pick',show:[10],sets:z,opts:[0,1,2],ans:w,say:'哪一盤可以換10元？',tips:Object.fromEntries(z.map((a,i)=>[i,`這一盤只有${sum(a)}元，還不夠。`])),why:'2個5元，可以換1個10元',demo:[5,5]},{...F,say:'再換一次！要放幾個5元，才能換10元？'}]},
- enough(){return shuf([[3,[1,1,1,1]],[5,[1,1,1]],[4,[5]],[10,[5]],[5,[5]],[8,[10]],[7,[5]]]).slice(0,5).map(([p,c])=>{const s=sum(c),y=s>=p?1:0,g=R(0,15),w=s===p?`剛剛好${p}元，夠買`:y?`你有${s}元，比${p}元多，夠買`:`你只有${s}元，還不到${p}元，不夠買`;
+ plus5(){return shuf([6,7,8,9,10]).map(n=>{const g=R(0,15),c=[6,7,8,9,10].slice(0,n-5);return{t:'tray',g,price:n,pre:[5],bank:[1,5],target:n,sumOn:1,say:`${ITEM[g][0]}賣${n}元。盤子裡有5元了，再放1元，從5數到${n}。`,why:`5、${c.join('、')}，就是${n}元`,demo:[5,...rep(1,n-5)]}})},
+ tens(){return shuf([2,3,4,5,6]).map((n,i)=>{const g=R(0,15);return{t:'tray',g,price:n*10,bank:[10],target:n*10,sumOn:1,say:`${ITEM[g][0]}賣${n*10}元。請放10元，10、20，數到${n*10}。`.replace('10、20，數到20','10、20'),why:`${rep(0,n).map((_,j)=>j*10+10).join('、')}，就是${n*10}元`,demo:rep(10,n)}})},
+ ten(){const T={t:'tray',show:[10],target:10,sumOn:1};const F={...T,bank:[5],demo:[5,5],why:'2個5元，換到1個10元'},z=shuf([[5,5],...shuf([[5],[1,1,1],[5,1,1],rep(1,6),[5,1]]).slice(0,2)]),w=z.findIndex(a=>sum(a)===10);
+  return shuf([{...F,say:'老闆有1個10元。放2個5元，跟他換！'},{t:'pick',coin:1,show:[5,5],say:'2個5元，可以換哪一個？',opts:shuf([1,10,50]),ans:10,tips:{1:'那是1元，太少了。找找看10元。',50:'那是50元，太多了。找找看10元。'},why:'2個5元，換1個10元',demo:[5,5]},
+  {...T,bank:[1],demo:rep(1,10),say:'這次用1元換。放10個1元，換1個10元！',why:'10個1元，換到1個10元'},{t:'pick',show:[10],sets:z,opts:[0,1,2],ans:w,say:'哪一盤可以換10元？',tips:Object.fromEntries(z.map((a,i)=>[i,`這一盤只有${sum(a)}元，還不夠。`])),why:'2個5元，可以換1個10元',demo:[5,5]},{...F,say:'要放幾個5元，才能換10元？自己想想看。'}])},
+ enough(){return uniq(()=>{const t=R(0,2),c=t===0?rep(1,R(2,6)):t===1?[5]:[10],s=sum(c);return[R(0,1)?R(Math.max(1,s-3),s):R(s+1,s+4),c]},5).map(([p,c])=>{const s=sum(c),y=s>=p?1:0,g=R(0,15),w=s===p?`剛剛好${p}元，夠買`:y?`你有${s}元，比${p}元多，夠買`:`你只有${s}元，還不到${p}元，不夠買`;
   return{t:'pick',yn:1,g,price:p,show:c,say:`${ITEM[g][0]}賣${p}元。你有${c.length}個${c[0]}元，夠不夠買？夠，按勾勾。不夠，按叉叉。`,opts:[1,0],ans:y,tips:{[1-y]:w+'。'},why:w,demo:c}})},
- join(){return[[R(1,2),1],[2,2],[R(3,4),2],[5,R(2,3)],[R(4,5),4]].map(([a,b])=>{const n=a+b;return{t:'pick',tap:1,two:[rep(1,a),rep(1,b)],u:'元',say:`這邊有${a}元，那邊有${b}元。合起來是多少元？`,opts:near(n,[n+1,n-1,n+2,a,b]).sort((x,y)=>x-y),ans:n,tip:'點錢幣，兩邊都要數到。',tip2:`這邊有${a}元了，從${a}再往上數${b}個。`,why:`${a}元加${b}元，是${n}元`,demo:rep(1,n)}})},
- mixc(){return[[10,...rep(1,R(2,4))],[10,5],[5,5,...rep(1,R(1,2))],[10,10,...rep(1,R(1,3))],[10,5,...rep(1,R(1,3))]].map(c=>{const n=sum(c);return{t:'pick',tap:1,quiet:1,show:c,u:'元',say:'這裡一共是多少元？從最大的錢開始，自己數數看。',opts:near(n,[c.length,n+1,n-1,n+5]).sort((x,y)=>x-y),ans:n,tip:`從${c[0]}元開始，再加旁邊的錢。數過的點一下，做記號。`,tip2:`跟我一起數：${cum(c).slice(0,-1).join('、')}，再來呢？`,why:`${cum(c).join('、')}，一共${n}元`,demo:c}})},
- pay2(){return[R(6,8),R(11,13),15,R(16,18),R(21,24)].map(p=>{const d=few(p),g=R(0,15);return{t:'tray',g,price:p,bank:[1,5,10],target:p,sumOn:1,say:`${ITEM[g][0]}賣${p}元。請你配出${p}元。`,tip2:`先放${d[0]}元，再慢慢加到${p}元。可以照著下面放。`,why:`${cum(d).join('、')}，就是${p}元`,demo:d}})},
- big(){const z=shuf([rep(10,5),rep(10,3),rep(5,5)]);return[
+ join(){return uniq(()=>[R(1,5),R(1,4)],5).sort((x,y)=>sum(x)-sum(y)).map(([a,b])=>{const n=a+b;return{t:'pick',tap:1,two:[rep(1,a),rep(1,b)],u:'元',say:`這邊有${a}元，那邊有${b}元。合起來是多少元？`,opts:near(n,[n+1,n-1,n+2,a,b]).sort((x,y)=>x-y),ans:n,tip:'點錢幣，兩邊都要數到。',tip2:`這邊有${a}元了，從${a}再往上數${b}個。`,why:`${a}元加${b}元，是${n}元`,demo:rep(1,n)}})},
+ mixc(){return uniq(()=>[...one([[10],[5],[10,5],[5,5],[10,10],[10,10,5],[10,5,5]]),...rep(1,R(1,4))],5).sort((x,y)=>sum(x)-sum(y)).map(c=>{const n=sum(c);return{t:'pick',tap:1,quiet:1,show:c,u:'元',say:'這裡一共是多少元？從最大的錢開始，自己數數看。',opts:near(n,[c.length,n+1,n-1,n+5]).sort((x,y)=>x-y),ans:n,tip:`從${c[0]}元開始，再加旁邊的錢。數過的點一下，做記號。`,tip2:`跟我一起數：${cum(c).slice(0,-1).join('、')}，再來呢？`,why:`${cum(c).join('、')}，一共${n}元`,demo:c}})},
+ pay2(){return asc(dist(6,29,5)).map(p=>{const d=few(p),g=R(0,15);return{t:'tray',g,price:p,bank:[1,5,10],target:p,sumOn:1,say:`${ITEM[g][0]}賣${p}元。請你配出${p}元。`,tip2:`先放${d[0]}元，再慢慢加到${p}元。可以照著下面放。`,why:`${cum(d).join('、')}，就是${p}元`,demo:d}})},
+ big(){const z=shuf([rep(10,5),...shuf([rep(10,3),rep(10,4),rep(5,5),[10,10,5]]).slice(0,2)]);return shuf([
   {t:'pick',tap:1,coin:1,show:rep(10,5),say:'5個10元，可以換哪一個？點錢幣，跟著數。',opts:[10,50,100],ans:50,tip:'點每一個10元：10、20，繼續數。',why:'10、20、30、40、50。5個10元，換1個50元',demo:rep(10,5)},
   {t:'tray',show:[50],bank:[10],target:50,sumOn:1,say:'老闆有1個50元。放10元，數到50，跟他換！',tip2:'要放5個10元。',why:'5個10元，換到1個50元',demo:rep(10,5)},
   {t:'pick',sets:z,opts:[0,1,2],ans:z.findIndex(a=>sum(a)===50),say:'哪一盤可以換1個50元？',tips:Object.fromEntries(z.map((a,i)=>[i,`這一盤只有${sum(a)}元，還不到50元。`])),why:'5個10元，可以換1個50元',demo:rep(10,5)},
   {t:'pick',tap:1,coin:1,show:[50,50],say:'2個50元，可以換哪一個？',opts:[10,50,100],ans:100,tip:'點一點，50，再加50，是多少？',why:'50、100。2個50元，換1張100元',demo:[50,50]},
-  {t:'tray',show:[100],bank:[10,50],target:100,sumOn:1,say:'老闆有1張100元。你想放什麼錢，跟他換？',tip2:'放2個50元就可以了。',why:'加起來是100元，換到1張100元',demo:[50,50]}]},
- part(){return[[10,2,[5,5]],[5,5,rep(1,5)],[50,5,rep(10,5)],[100,2,[50,50]],[10,6,[5,1,1,1,1,1]]].map(([b,n,d])=>({t:'tray',show:[b],bank:MON.filter(v=>v<b),target:b,n,sumOn:1,say:`把${b}元拆成${n}個錢，加起來還是${b}元。`,tip2:d[0]===d[1]?`用${n}個${d[0]}元試試看。`:`先放1個${d[0]}元，再放${n-1}個${d[1]}元。`,why:`${cum(d).join('、')}。${n}個錢，還是${b}元`,demo:d}))},
- chg1(){return[[5,R(2,4)],[10,8],[10,7],[10,R(5,6)],[20,R(16,18)]].map(([P,p])=>{const g=R(0,15),c=P-p;return{t:'tray',g,price:p,paid:P,base:p,bank:[1],target:c,say:`${ITEM[g][0]}賣${p}元，客人給你${P}元。從${p}往上數，數到${P}，就是要找的錢。`,tip2:`從${p}往上數：${cum(rep(1,c),p).join('、')}。`,why:`從${p}數到${P}，放了${c}元，所以找客人${c}元`,demo:rep(1,c)}})},
- mquiz(){return[['join',3],['mixc',1],['mixc',3],['pay2',1],['big',0],['part',0],['chg1',2],['pay2',3]].map(([k,i])=>({...KG[k]()[i],k}))},
- mix(){return[['find',2],['ones',2],['five',3],['more',3],['plus5',1],['tens',1],['ten',1],['enough',0]].map(([k,i])=>({...KG[k]()[i],k}))}
+  {t:'tray',show:[100],bank:[10,50],target:100,sumOn:1,say:'老闆有1張100元。你想放什麼錢，跟他換？',tip2:'放2個50元就可以了。',why:'加起來是100元，換到1張100元',demo:[50,50]}])},
+ part(){return shuf([[10,2,[5,5]],[5,5,rep(1,5)],[50,5,rep(10,5)],[100,2,[50,50]],[10,6,[5,1,1,1,1,1]],[10,10,rep(1,10)],[50,10,rep(5,10)],[100,10,rep(10,10)],[50,6,[10,10,10,10,5,5]],[100,6,[50,10,10,10,10,10]]]).slice(0,5).map(([b,n,d])=>{const g=[...new Set(d)].map(v=>`${d.filter(x=>x===v).length}個${v}元`);return{t:'tray',show:[b],bank:MON.filter(v=>v<b),target:b,n,sumOn:1,say:`把${b}元拆成${n}個錢，加起來還是${b}元。`,tip2:g.length>1?`先放${g.join('，再放')}。`:`用${g[0]}試試看。`,why:`${cum(d).join('、')}。${n}個錢，還是${b}元`,demo:d}})},
+ chg1(){return uniq(()=>{const P=one([5,10,10,10,20]);return[P,R(P===20?15:P-5||1,P-1)]},5).sort((x,y)=>x[0]-y[0]).map(([P,p])=>{const g=R(0,15),c=P-p;return{t:'tray',g,price:p,paid:P,base:p,bank:[1],target:c,say:`${ITEM[g][0]}賣${p}元，客人給你${P}元。從${p}往上數，數到${P}，就是要找的錢。`,tip2:`從${p}往上數：${cum(rep(1,c),p).join('、')}。`,why:`從${p}數到${P}，放了${c}元，所以找客人${c}元`,demo:rep(1,c)}})},
+ mquiz(){return shuf(['join','mixc','mixc','pay2','big','part','chg1','pay2']).map(k=>({...one(KG[k]()),k}))},
+ mix(){return shuf(['find','ones','five','more','plus5','tens','ten','enough']).map(k=>({...one(KG[k]()),k}))}
 };
 const make=l=>{
  if(l>6)return KG[LV[l].k]().map(q=>({k:LV[l].k,...q}));
  if(l<6){const p=pairs(),s=shuf(SWAP).slice(0,5).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);return[0,1,2,3,4].map(i=>({...G[LV[l].k](i,p[i],s[i]),k:LV[l].k}))}
  const p=pairs(),s=shuf(SWAP);
- return['count','up','down','pay','swap','count','down','pay','change','change'].map((k,j)=>({...G[k](j<5?R(1,2):R(3,4),p[j%5],s[j%8]),k,sumOn:0}))};
+ return shuf(['count','up','down','pay','swap','count','down','pay','change','change'].map((k,j)=>({...G[k](j<5?R(1,2):R(3,4),p[j%5],s[j%8]),k,sumOn:0})))};
 
 /* 狀態 */
 const KEY='kam-a-tiam-v1';let P={stars:{},pts:0,best:0,stat:{},all:false,mute:false,kid:true};
