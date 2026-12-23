@@ -261,8 +261,8 @@ const A={
  cnt(i){if(S.fb?.done)return;i=+i;const q=S.q[S.i];if(q.quiet){S.cnt=S.cnt.includes(i)?S.cnt.filter(j=>j!==i):[...S.cnt,i];beep(520);return draw()}if(S.cnt.includes(i))S.cnt=[];S.cnt.push(i);beep(520);draw();tell(sum(S.cnt.map(j=>all(q)[j]))+'')},
  pick(o){if(S.fb?.done)return;o=+o;const q=S.q[S.i];if(o!==q.ans)S.bad.push(o);
   judge(o===q.ans,kid()?(q.tip?q.tip:q.tips?q.tips[o]:q.k==='find'?`那是${o}元。找找看有寫${q.ans}的。`:q.grp?`這一盤有${o}個，要5個才可以。`:'找找看，哪一個寫著5？'):q.k==='count'?(o===q.show.length?'你數的是有幾個錢幣。要看上面的數字，再加起來。':'從最大的錢開始，一個一個加。'):q.k==='up'?`把這些${q.show[0]}元一個一個加起來，是多少元？`:`想想看，${q.say.match(/幾.(\d+)元/)[1]}元要加幾次，才會變成${q.show[0]}元？`)},
- add(v){if(S.fb?.done||S.tray.length>=30)return;S.tray.push(+v);S.tray.sort((a,b)=>b-a);fresh=S.tray.lastIndexOf(+v);S.fb=null;beep(520);draw();const q=S.q[S.i];tell(q.sumOn||q.base?(q.base||0)+sum(S.tray)+'':v+'元')},
- take(i){S.tray.splice(+i,1);S.fb=null;beep(400);draw();const q=S.q[S.i];if(q.sumOn||q.base)tell((q.base||0)+sum(S.tray)+'')},
+ add(v){if(S.fb?.done||S.tray.length>=30)return;S.tray.push(+v);S.tray.sort((a,b)=>b-a);fresh=S.tray.lastIndexOf(+v);S.fb=null;beep(520);draw();const q=S.q[S.i];if(!q.pre&&!q.base)tell(q.sumOn?sum(S.tray)+'':v+'元')},
+ take(i){S.tray.splice(+i,1);S.fb=null;beep(400);draw();const q=S.q[S.i];if(q.sumOn&&!q.pre&&!q.base)tell(sum(S.tray)+'')},
  clear(){S.tray=[...(S.q[S.i].pre||[])];S.fb=null;draw()},
  check(){const q=S.q[S.i],s=sum(S.tray),d=q.target-s,n=S.tray.length;
   judge(d===0&&(!q.n||n===q.n),kid()?(!d?`總共${s}元，對了！可是要剛好${q.n}個，你放了${n}個。`:q.base?`你數到${q.base+s}了，${d>0?`要數到${q.paid}才可以，再放一些。`:`超過${q.paid}了，拿一些回來。`}`:d>0?`現在有${s}元，還不夠，再放一些。`:`現在有${s}元，太多了，拿一些回來。`):d?(q.k==='change'?`想想看：從${q.price}元數到${q.paid}元，中間差多少？你放的錢${d>0?'太少':'太多'}了。`:`你放了${s}元，${d>0?'還差'+d:'多了'+-d}元。`):`總共${s}元沒錯！可是你用了${n}個，要剛好${q.n}個。${n<q.n?'把一個大的換成小的試試。':'把幾個小的換成大的試試。'}`,!q.n&&n===q.demo.length)},
