@@ -44,13 +44,14 @@ play(){const q=S.q[S.i],done=S.fb&&S.fb.done;let b='';
  <div class="card">${b}</div>${S.fb?`<div class="fb ${S.fb.good?'':'no'}" id="fb"><h2>${S.fb.h}</h2><p>${S.fb.p}</p>${done?`<button class="btn" data-a="next" style="margin-top:10px">${ic('go')}${S.i+1<S.q.length?'下一題':'拿貼紙'}</button>`:''}</div>`:''}</main>`},
 end(){const l=UNITS[S.u][S.l],s=STICK(l.st),more=S.l+1<UNITS[S.u].length;return`<main><div class="card end">${cat('happy')}<h1>全部完成！</h1><p>第一次就答對 ${S.first} 題，一共 ${S.q.length} 題</p>${svg(s[1],s[0],'prize')}<p>得到「${s[0]}」貼紙，現在有 ${P.cnt[l.id]} 張</p>
  <div class="row">${more?`<button class="btn" data-a="start:${S.u}:${S.l+1}">${ic('go')}下一關</button>`:''}<button class="btn alt" data-a="start:${S.u}:${S.l}">${ic('again')}再玩一次</button><button class="btn plain" data-a="unit:${S.u}">${ic('home')}回去</button></div></div></main>`},
-coins(){return'<iframe id="coins" src="coins/index.html" title="錢幣單元" allow="autoplay"></iframe>'}
+coins(){return''}
 };
 const ok=on=>`<div class="ctl"><button class="btn" data-a="check" ${on?'':'disabled'}>${ic('ok')}我好了</button></div>`;
 
 const app=document.getElementById('app');
 const draw=()=>{const a=document.activeElement?.dataset?.a,o=document.getElementById('adult')?.open;app.innerHTML=V[S.v]();const d=document.getElementById('adult');if(d&&o)d.open=true;S.nw=0;if(a)app.querySelector(`[data-a="${a}"]:not(:disabled)`)?.focus({preventScroll:true});
- const f=document.getElementById('coins');if(f)f.onload=()=>{try{const t=document.documentElement.dataset.theme;if(t)f.contentDocument.documentElement.dataset.theme=t}catch(e){}}};
+ const on=S.v==='coins',c=document.getElementById('coins');document.getElementById('css-app').media=on?'not all':'all';document.getElementById('css-coins').media=on?'all':'not all';
+ if(on){if(!c.firstChild)COINS.mount(c,()=>A.home(),S.c)}else c.innerHTML=''};
 const go=()=>{draw();scrollTo(0,0)};
 const fresh=()=>{S.tries=0;S.bad=[];S.m=[];S.c=0;S.fb=null};
 const judge=(good,tip)=>{const q=S.q[S.i];S.tries++;if(S.tries===1){const s=P.stat[S.id]||[0,0];P.stat[S.id]=[s[0]+(good?1:0),s[1]+1];if(good)S.first++}
@@ -81,8 +82,7 @@ const A={
  wipe(){if(!wipe){wipe=true;return draw()}wipe=false;P={cnt:{},stat:{},g:P.g,mute:P.mute};save();draw()}
 };
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[f,...x]=b.dataset.a.split(':');if(f!=='wipe')wipe=false;A[f](...x)});
-addEventListener('message',e=>{if(e.data==='math-street:home'&&e.source===document.getElementById('coins')?.contentWindow)A.home()});
 const start=d=>{if(d?.S&&V[d.S.v]&&(!d.S.u||UNITS[d.S.u]))S=d.S;draw()};
-const hot=self.claude?.hot;hot?.snapshot?.(()=>({S}));
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({S:S.v==='coins'?{v:'coins',c:COINS.state()}:S}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }

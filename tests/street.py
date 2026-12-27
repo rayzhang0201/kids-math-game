@@ -59,8 +59,17 @@ with sync_playwright() as p:
         c('home')
     print('最後一句語音',g.evaluate('T').pop() if g.evaluate('T.length') else '')
     if shot:g.screenshot(path=shot+'/home.png',full_page=True)
-    c('grade:1');c('unit:g1b-7');f=g.frame_locator('#coins');f.locator('[data-a="start:7"]').click();f.locator('.bub h2').wait_for()
-    f.locator('[data-a="home"]').click()
+    c('grade:1');c('unit:g1b-7');f=g.locator('#coins')
+    # 錢幣單元：三種模式、每一關都要出得了題目，題目每次不同
+    n=0
+    for m,ls in ((0,range(7,16)),(1,range(16,23)),(2,[0])):
+        f.locator(f'[data-a="mode:{m}"]').click()
+        for l in ls:
+            sig=set()
+            for _ in range(6):
+                f.locator(f'[data-a="start:{l}"]').click();sig.add(f.locator('.bub h2').inner_text()+f.locator('.card').inner_text());f.locator('[data-a="home"]').click()
+            assert len(sig)>1,('題目固定',l);n+=1
+    print('錢幣關卡可進入',n)
     if shot:g.screenshot(path=shot+'/coins.png')
     f.locator('[data-a="street"]').click();g.wait_for_selector('.tabs');print('錢幣單元 進出正常')
     g.set_viewport_size({'width':360,'height':740})

@@ -15,7 +15,8 @@
 - `index.html`：入口
 - `js/art.js`：圖案；`js/core.js`：語音、亂數、出題工具；`js/app.js`：畫面與流程
 - `js/units/index.js`：年級與單元目錄；`js/units/g1a-1.js` 等：一個單元一個檔
-- `coins/index.html`：錢幣單元（原本的「換錢柑仔店」，獨立運作）
+- `js/coins.js`、`css/coins.css`：錢幣單元（原本的「換錢柑仔店」）；`coins/index.html` 可以單獨打開它
+- 不要用 iframe 放單元：正式網站上會卡在載入畫面
 - `tests/`：自動試玩
 
 不需要編譯。新增單元：寫一個 `js/units/<單元代號>.js`，呼叫 `unit(代號, 關卡)`，再加進 `index.html`。
@@ -31,7 +32,7 @@
 
 ```
 python3 tests/street.py            # 整條街：檢查題目並玩完每一關
-cd coins && python3 ../tests/n.py  # 錢幣單元（另有 k.py、rnd.py、z2.py）
+python3 tests/n.py            # 錢幣單元（另有 k.py、rnd.py、z2.py）
 ```
 
 ## 改壞了怎麼辦
