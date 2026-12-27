@@ -36,4 +36,4 @@ cd coins && python3 ../tests/n.py  # 錢幣單元（另有 k.py、rnd.py、z2.py
 
 ## 改壞了怎麼辦
 
-`main` 是穩定版，新功能在分支上做。`git revert <版本>` 可退回某次修改；`coin-game-v1` 標籤是只有錢幣遊戲時的版本。
+`main` 是穩定版，新功能在分支上做。`git revert <版本>` 可退回某次修改；只有錢幣遊戲時的版本是 `7cbe03b`。
