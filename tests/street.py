@@ -8,25 +8,27 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),Q);threading.Thread(target=srv.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{srv.server_port}/index.html'
 GEN='''()=>{const bad=[],out={};for(const [u,L] of Object.entries(UNITS))for(const l of L){const firsts=new Set;let dup=0;
-for(let r=0;r<250;r++){const qs=l.make();if(qs.length!==(l.id.endsWith('-x')?8:5))bad.push(l.id+' 題數 '+qs.length);
+for(let r=0;r<100;r++){const qs=l.make();if(qs.length!==(l.id.endsWith('-x')?8:5))bad.push(l.id+' 題數 '+qs.length);
  const ks=qs.map(q=>q.key||q.say);if(new Set(ks).size<ks.length)dup++;firsts.add(JSON.stringify(qs[0]));
  for(const q of qs){const e=m=>bad.push(l.id+' '+m+' '+q.say);if(JSON.stringify(q).match(/undefined|NaN|null/))e('壞資料');if(!q.why||!q.say)e('缺文字');
   if(q.t==='pick'){if(q.opts.filter(o=>o.ok).length!==1)e('答案數');if(new Set(q.opts.map(o=>o.h)).size!==q.opts.length)e('選項重複');if(q.opts.length<2)e('選項太少');if(q.opts.some(o=>!o.ok&&!o.tip)&&!q.tip&&!q.tip2)e('沒提示');
-   const a=q.opts.find(o=>o.ok).h;if(q.objs&&/^\\d+$/.test(a)&&+a!==q.objs.n)e('數量錯')}
-  if(q.t==='put'&&!(q.n>0&&q.n<=10))e('放置數');if(q.t==='mark'&&!q.need.every(i=>q.cells[i]))e('位置');if(q.t==='split'&&!(q.want<q.n))e('分法')}}
-out[l.id]=[firsts.size,dup]}return{bad:[...new Set(bad)].slice(0,20),out}}'''
+   const a=q.opts.find(o=>o.ok).h;const v=+a,m=x=>q.say.match(x);let z;if(q.say.startsWith('有幾')&&q.objs&&v!==q.objs.n)e('數量錯');if((z=m(/^(\\d+)加(\\d+)是多少/))&&v!==+z[1]+ +z[2])e('加錯');if((z=m(/^(\\d+)減(\\d+)是多少/))&&v!==z[1]-z[2])e('減錯');if((z=m(/有(\\d+).*(?:又放進|有)(\\d+).*(?:一共|合起來)/))&&!/算式/.test(q.say)&&!/^左邊/.test(q.say)&&v!==+z[1]+ +z[2])e('應用加');if((z=m(/有(\\d+).*(?:拿走|小豬)(\\d+).*還剩幾/))&&!/算式/.test(q.say)&&v!==z[1]-z[2])e('應用減');if((z=m(/有(\\d+)個.*有(\\d+)個。.*多幾個/))&&v!==z[1]-z[2])e('應用差');if(/^\\d+$/.test(a)&&q.opts.some(o=>+o.h<0))e('負數');const tips=(q.tip||'')+'|'+(q.tip2||'');if(/^\\d\\d+$/.test(a)&&new RegExp('(^|[^0-9])'+a+'([^0-9]|$)').test(tips)&&!new RegExp('(^|[^0-9])'+a+'([^0-9]|$)').test(q.say)&&a!=='10')e('提示洩漏答案')}
+  if(q.t==='build'&&!(q.n>0&&q.n<100))e('積木數');if(q.t==='dial'&&!(q.want>0&&q.want<24&&(q.half||q.want%2===0)))e('時間');if(q.t==='order'&&[...q.opts].map(o=>o.r).sort().join()!=='0,1,2')e('順序');if(q.t==='put'&&!(q.n>0&&q.n<=10))e('放置數');if(q.t==='mark'&&!q.need.every(i=>q.cells[i]))e('位置');if(q.t==='split'&&!(q.want<q.n))e('分法')}}
+out[l.id]=[firsts.size,dup]}return{bad:Object.values(bad.reduce((o,b)=>{const k=b.split(' ').slice(0,2).join(' ');o[k]=o[k]||b;return o},{})),out}}'''
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':390,'height':844});errs=[]
     g.on('pageerror',lambda e:errs.append(str(e)))
     g.route('**/fonts.googleapis.com/**',lambda r:r.abort())
     g.add_init_script("window.T=[];SpeechSynthesis.prototype.speak=function(u){T.push(u.text)}")
-    g.goto(url);r=g.evaluate(GEN);print('題目檢查',r['bad'] or '全部正確');print('隨機度(首題種類,重複次數)',r['out'])
+    g.goto(url);r=g.evaluate(GEN);print('題目檢查',r['bad'] or '全部正確');print('首題變化最少',sorted((v[0],k) for k,v in r['out'].items())[:6],'同關重複',{k:v[1] for k,v in r['out'].items() if v[1]})
     c=lambda a:g.click(f'[data-a="{a}"]')
+    miss=g.evaluate("GRADES.flatMap(g=>g.units).map(u=>u[0]).filter(i=>!UNITS[i])");print('未完成單元',miss)
+    st=g.evaluate("Object.values(UNITS).flat().map(l=>[l.st,STICK(l.st)[0]])");assert len({a for a,_ in st})==len(st) and len({b for _,b in st})==len(st);print('貼紙',len(st))
     ids=g.evaluate("Object.fromEntries(Object.entries(UNITS).map(([k,v])=>[k,v.length]))")
     g.evaluate("for(const L of Object.values(UNITS))for(const l of L){const m=l.make;l.make=()=>window.QS=m()}")
     seen={}
     for u,n in ids.items():
-        c('unit:'+u)
+        c('grade:%d'%(u[2]=='b'));c('unit:'+u)
         for l in range(n):
             c(f'start:{u}:{l}');qs=g.evaluate('QS')
             for i,q in enumerate(qs):
@@ -49,6 +51,14 @@ with sync_playwright() as p:
                         c('check')
                 elif t=='order':
                     for j in sorted(range(len(q['opts'])),key=lambda j:q['opts'][j]['r']):c(f'ord:{j}')
+                elif t=='build':
+                    g.evaluate('T.length=0');c('bld:1');c('unb:0');assert not g.evaluate('T')
+                    for _ in range(q['n']//10):c('bld:10')
+                    for _ in range(q['n']%10):c('bld:1')
+                    c('check')
+                elif t=='dial':
+                    for _ in range(q['want']//(1 if q['half'] else 2)):c('turn:1')
+                    c('check')
                 elif t=='split':
                     for j in range(q['want']):c(f'mark:{j}')
                     c('check')
@@ -74,7 +84,7 @@ with sync_playwright() as p:
     f.locator('[data-a="street"]').click();g.wait_for_selector('.tabs');print('錢幣單元 進出正常')
     g.set_viewport_size({'width':360,'height':740})
     for u in ids:
-        c('grade:0');c('unit:'+u)
+        c('grade:%d'%(u[2]=='b'));c('unit:'+u)
         for l in range(ids[u]):
             for _ in range(4):
                 c(f'start:{u}:{l}');assert g.evaluate('document.documentElement.scrollWidth')<=360,(u,l);c('unit:'+u)

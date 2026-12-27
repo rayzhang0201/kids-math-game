@@ -4,7 +4,7 @@ const pickN=(a,n)=>shuf(a).slice(0,n);
 
 /* 語音 */
 const tts='speechSynthesis'in self;let U;
-const say4=t=>t.replace(/～/g,'到').replace(/(^|[^0-9第])2(?=[個條輛枝根隻盤本張棵])/g,'$1兩');
+const say4=t=>t.replace(/～/g,'到').replace(/ ?\+ ?/g,'加').replace(/ ?− ?/g,'減').replace(/ ?= ?/g,'，等於').replace(/(^|[^0-9第])2(?=[個條輛枝根隻盤本張棵點天排串組塊])/g,'$1兩');
 const speak=t=>{try{speechSynthesis.cancel();const u=U=new SpeechSynthesisUtterance(say4(t)),v=speechSynthesis.getVoices().find(x=>/^zh[-_]TW/i.test(x.lang));if(v)u.voice=v;u.lang='zh-TW';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
 let ac;const tone=(...f)=>{try{ac=ac||new AudioContext();ac.resume();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}};
 
@@ -20,7 +20,9 @@ const mixq=(fns,n=5)=>{const o=[],seen=new Set,f=shuf(fns);for(let t=0;o.length<
 
 /* 單元登錄。levels: {id, n 名稱, pic, st 貼紙代號, make()} */
 const UNITS={};
-const unit=(id,levels)=>{
+/* dress 換裝主題：最後一個動物給小挑戰。例 'chef bear pig dog' */
+const unit=(id,levels,dress)=>{
+ if(dress){const[d,...a]=dress.split(' ');levels.forEach((l,i)=>l.st=d+':'+a[i]);levels.prize=d+':'+a[levels.length]}
  const src=[...levels];
  levels.push({id:id+'-x',n:'小挑戰',st:levels.prize,pic:'<svg class="ob big" viewBox="0 0 100 100">'+ITEM[22][1]+'</svg>',make:()=>{const o=[];for(let i=0;o.length<8;i++){const l=src[i%src.length],q=one(l.make());if(!o.some(x=>(x.key||x.say)===(q.key||q.say))||i>60)o.push(q)}return shuf(o)}});
  UNITS[id]=levels};

@@ -1,9 +1,6 @@
 /* 一上 第二單元 比長短 */
 {
-const CO=[['#d23c2b','#a52b1d','紅色'],['#ffcb3d','#d99a12','黃色'],['#2f86c9','#216aa3','藍色'],['#4c9a3f','#39782f','綠色']];
-const S=(h,inner,l)=>`<svg class="strip" viewBox="0 0 300 ${h}" role="img" aria-label="${l}">${inner}</svg>`;
-const pencil=(w,c,x=4)=>S(44,`<g transform="translate(${x})"><path d="M0 8h14v28H0z" fill="#f08a94"/><path d="M14 8h${w-44}v28H14z" fill="${c[0]}"/><path d="M14 27h${w-44}v9H14z" fill="${c[1]}"/><path d="M${w-30} 8L${w} 22l-30 14z" fill="#f2d3a8"/><path d="M${w-10} 17l10 5-10 5z" fill="#17302f"/></g>`,c[2]+'鉛筆');
-const ribbon=(w,c,x=4)=>S(44,`<path d="M${x} 8h${w}l-12 14 12 14H${x}z" fill="${c[0]}"/><path d="M${x} 27h${w-7}l7 9H${x}z" fill="${c[1]}"/>`,c[2]+'緞帶');
+const S=STRIP;
 const lens=n=>{const s=pickN([80,115,150,185,220,255,288],7).slice(0,n);return s};
 const longer=n=>()=>{const w=lens(n),c=pickN(CO,n),big=R(0,1),t=big?Math.max(...w):Math.min(...w),P=one([[pencil,'枝','鉛筆'],[ribbon,'條','緞帶']]);
  return{key:'l'+big+P[2]+n,t:'pick',cols:1,say:`哪一${P[1]}${P[2]}最${big?'長':'短'}？`.replace('最',n===2?'比較':'最'),opts:w.map((x,i)=>({h:P[0](x,c[i]),ok:x===t})),tip:'它們的左邊都對齊了，看看右邊，誰伸得最遠？',tip2:big?'右邊伸得最遠的，就是最長的。':'右邊最早停下來的，就是最短的。',why:`${c[w.indexOf(t)][2]}的${n===2?'比較':'最'}${big?'長':'短'}`}};

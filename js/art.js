@@ -62,3 +62,20 @@ const animal=k=>svg(ANIMAL[k][1],ANIMAL[k][0],'ob');
 /* 可以數的東西：代號 → [名字, 量詞, ITEM 編號] */
 const THING={apple:['蘋果','個',8],ball:['皮球','個',3],balloon:['氣球','個',7],bread:['麵包','個',5],cake:['蛋糕','個',13],fish:['小魚','條',9],car:['小汽車','輛',6],pop:['冰棒','枝',2],banana:['香蕉','根',10],lolly:['棒棒糖','枝',0]};
 const thing=k=>svg(ITEM[THING[k][2]][1],THING[k][0],'ob');
+
+/* 換裝貼紙：配件代號 → [名字, 圖案]。貼紙代號寫成 "chef:bear"。 */
+const DRESS={
+ chef:['廚師','<path d="M28 34V22Q14 18 20 8q8-8 18-2 12-10 24 0 10-6 18 2 6 10-8 14v12z" fill="#fff" stroke="#c9d6d4" stroke-width="2"/><path d="M28 27h44v9H28z" fill="#e3ecea"/>'],
+ space:['太空人','<circle cx="50" cy="58" r="41" fill="#bfe9f2" opacity=".32"/><circle cx="50" cy="58" r="41" fill="none" stroke="#dfe9ee" stroke-width="6"/><path d="M22 38q8-14 22-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M22 90h56v9H22z" fill="#93a0a7"/><circle cx="50" cy="94" r="4" fill="#d23c2b"/>'],
+ pirate:['海盜','<path d="M14 36Q24 6 50 8t36 28Q50 24 14 36z" fill="#26384a"/><path d="M44 16l12 10M56 16L44 26" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M18 46l62-6" stroke="#17302f" stroke-width="3"/><ellipse cx="62" cy="57" rx="10" ry="9" fill="#17302f"/>'],
+ magic:['魔法師','<path d="M50 0l22 36H28z" fill="#3f51a8"/><path d="M50 0l22 36H56z" fill="#303f88"/><path d="M18 34q32-10 64 0v7q-32-9-64 0z" fill="#303f88"/><path d="M48 12l2 5 5 1-4 3 1 5-4-3-5 3 2-5-4-4h5z" fill="#ffcb3d"/>'],
+ party:['派對','<path d="M50 4l16 32H34z" fill="#ffcb3d"/><path d="M44 16h12l4 8H40zM36 32h28l2 5H34z" fill="#e94f64"/><circle cx="50" cy="5" r="5" fill="#2f86c9"/>'],
+ fire:['消防員','<path d="M22 38Q22 8 50 8t28 30z" fill="#d23c2b"/><path d="M62 11q16 6 16 27H66z" fill="#a52b1d"/><path d="M12 36h76v7H12z" fill="#a52b1d"/><path d="M42 16h16v12l-8 6-8-6z" fill="#ffcb3d"/>'],
+ cool:['酷酷','<path d="M18 50h64v4H18z" fill="#17302f"/><path d="M24 50h22v10q-3 8-11 8t-11-8zM54 50h22v10q-3 8-11 8t-11-8z" fill="#17302f"/><path d="M29 54l8 0M59 54h8" stroke="#8fd3e8" stroke-width="3" stroke-linecap="round"/>'],
+ music:['音樂家','<path d="M14 60Q10 14 50 14t36 46" fill="none" stroke="#17302f" stroke-width="7"/><rect x="5" y="50" width="16" height="26" rx="7" fill="#e94f64"/><rect x="79" y="50" width="16" height="26" rx="7" fill="#e94f64"/>'],
+ king:['國王','<path d="M26 36V12l12 11L50 6l12 17 12-11v24z" fill="#ffcb3d"/><path d="M50 6l12 17 12-11v24H50z" fill="#e0a51a"/><circle cx="50" cy="28" r="4" fill="#d23c2b"/>'],
+ snow:['冬天','<path d="M22 40Q22 10 50 10t28 30z" fill="#2f86c9"/><path d="M18 34h64v10H18z" fill="#fff"/><circle cx="50" cy="8" r="7" fill="#fff"/><path d="M22 88q28 12 56 0v10H22z" fill="#d23c2b"/>'],
+ farm:['農夫','<path d="M30 32Q30 10 50 10t20 22z" fill="#eec46a"/><path d="M8 38q42-18 84 0-42 10-84 0z" fill="#dba94a"/><path d="M30 28h40v6H30z" fill="#d23c2b"/>'],
+ police:['警察','<path d="M20 28Q24 8 50 8t30 20l-6 10H26z" fill="#2c5aa0"/><path d="M24 36h52q4 8-26 8t-26-8z" fill="#17302f"/><path d="M50 14l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffcb3d"/>'],
+ cowboy:['牛仔','<path d="M30 34q0-26 12-24 8 5 16 0 12-2 12 24z" fill="#9c5726"/><path d="M4 30q14 14 46 14t46-14q-4 20-46 20T4 30z" fill="#7b3f17"/><path d="M30 28h40v6H30z" fill="#ffcb3d"/>']};
+const STICK=k=>{const[a,b]=k.split(':');return b?[DRESS[a][0]+ANIMAL[b][0],`<g transform="translate(8 17) scale(.84)">${ANIMAL[b][1]}</g>${DRESS[a][1]}`]:ANIMAL[k]||({robot:ITEM[18]})[k]};

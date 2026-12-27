@@ -66,3 +66,22 @@ details{background:var(--deep);border-radius:18px;padding:4px 18px}summary{min-h
 .fb{position:sticky;bottom:10px;margin-top:14px;border-radius:22px;padding:16px;background:#fff;color:#17302f;border:5px solid var(--yolk);box-shadow:0 8px 0 #0003}.fb.no{border-color:#ff9c8e;position:static}.fb h2{font-size:22px}
 .end{text-align:center}.end>svg{width:140px}.end .row{justify-content:center;margin-top:18px}.prize{animation:pop .5s;background:#095c59;border-radius:28px;padding:12px;width:150px!important;margin-top:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 教具 */
+.eq{font-size:44px;line-height:1.2;text-align:center;margin-top:12px;white-space:nowrap}.eq span,.eq em{font-style:normal;display:inline-block;min-width:1.4em;border-radius:12px;background:var(--yolk);color:#3a2a00}
+.frames{display:grid;gap:12px}.frames .frame{grid-template-columns:repeat(5,minmax(0,42px));gap:3px}.frames .frame span{border-width:2px;border-radius:9px;padding:2px}
+.tens{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;justify-content:center}.tens button{background:none;padding:2px;min-height:0}.b10{height:120px;width:13.2px;display:block}.b1{width:22px;height:22px;display:block}.ones{display:grid;grid-template-columns:repeat(2,22px);gap:4px;margin-left:6px}
+.tens button .b1{width:30px;height:30px}.tens button .b10{width:20px}.addb .b10{height:100%;margin:auto}.addb .b1{width:40px;height:40px;margin:auto}
+.clock{width:100%;max-width:130px;display:block;margin:auto}.big .clock{max-width:230px}
+.talk{position:relative;display:grid}.talk>button:first-child{background:var(--soft);border-radius:18px;min-height:92px;padding:10px 56px 10px 10px;font-size:36px;line-height:1.15;display:grid;place-items:center}.talk>button:first-child.bad{opacity:.3}.talk>button:first-child.good{background:var(--yolk);color:#3a2a00}
+.talk>button+button{position:absolute;right:6px;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;background:var(--yolk);color:#3a2a00;display:grid;place-items:center;padding:0}.talk>button+button .ic{width:28px;height:28px;margin:0}
+.gone{position:relative;opacity:.45}.gone::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,#0000 46%,#d23c2b 46% 54%,#0000 54%)}
+.cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}.cells button{background:var(--soft);border-radius:10px;padding:2px;min-height:44px;font-size:20px;display:grid;place-items:center}.cells button.on{box-shadow:0 0 0 4px var(--red)}.cells button.good{background:var(--yolk);color:#3a2a00}.cells .face{width:100%;display:block}.cells em{font-style:normal;background:var(--red);color:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-bottom:4px}.week :is(:first-child,:last-child){color:#e0503f}.month{text-align:center;font-size:26px;margin-bottom:6px}
+.day{width:170px;margin:auto;background:#fff;color:#17302f;border:3px solid #b9c4c2;border-top:26px solid var(--red);border-radius:12px;text-align:center;line-height:1.2;padding:8px}.day b{display:block;font-size:68px;line-height:1}
+.ruler{height:34px;margin:0 6px 6px}.ruler>div{display:flex;height:100%}.ruler button{flex:0 0 10%;min-height:0;padding:0;background:none}.ruler svg{display:block;width:100%;height:100%}.ruler .dim{white-space:nowrap}
+.fig{display:block;width:min(260px,90%);margin:auto}.pat{display:flex;gap:4px;justify-content:center;align-items:center}.pat .face{width:44px}.pat>span{width:48px;height:48px;border-radius:12px;background:var(--yolk);color:#3a2a00;display:grid;place-items:center;font-size:28px}
+.rec{width:100%;border-collapse:collapse;font-size:26px;text-align:center}.rec td{border:2px solid var(--dim);padding:4px}.rec .ob{width:44px;height:44px;display:block;margin:auto}.rec tr+tr .ob{width:14px;height:14px;display:inline-block;margin:1px}
+.talk.under>button:first-child{padding:10px 6px 62px;min-height:140px}.talk.under>button+button{right:auto;left:50%;top:auto;bottom:8px;translate:-50% 0}
+.ruler .dim{visibility:hidden}
+.opts .frames{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px}.opts .frames .frame{gap:2px}.opts .frames .frame span{border-width:1px;border-radius:5px;padding:1px}
