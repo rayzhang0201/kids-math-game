@@ -11,4 +11,6 @@ html{touch-action:manipulation;overscroll-behavior:none}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #net{background:#fff;color:#17302f;padding:12px 16px;font-size:16px;display:flex;gap:12px;align-items:center;justify-content:space-between}#net[hidden]{display:none}
 #net button{flex:none;background:#ffcb3d;color:#3a2a00;border-radius:12px;padding:6px 16px}
+#net:has(i){display:block}#net i{display:block;height:14px;border-radius:9px;background:#cfe6e3;overflow:hidden;margin-top:8px}
+#net u{display:block;height:100%;border-radius:9px;transition:width .2s;background:repeating-linear-gradient(45deg,#0d7a75 0 12px,#2a9d96 12px 24px);background-size:34px 100%;animation:go 1s linear infinite}@keyframes go{to{background-position:34px 0}}
 </style>

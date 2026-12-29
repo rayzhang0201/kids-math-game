@@ -22,7 +22,9 @@ def main():
     d=hashlib.sha256(h.encode()+rd(SRC,'sw.js').encode())
     for f in files[1:]:d.update(open(os.path.join(HERE,f),'rb').read())
     v=d.hexdigest()[:8];w=lambda n,t:open(os.path.join(HERE,n),'w',encoding='utf-8').write(t)
-    w('index.html',h.replace('__VERSION__',v));w('sw.js',rd(SRC,'sw.js').replace('__VERSION__',v).replace('__FILES__',json.dumps(files)))
+    h=h.replace('__VERSION__',v);size={f:os.path.getsize(os.path.join(HERE,f)) for f in files[1:]}
+    n=len(h.replace('__SIZES__','').encode())+len(json.dumps({'index.html':100000,**size}))
+    h=h.replace('__SIZES__',json.dumps({'index.html':n,**size}));w('index.html',h);w('sw.js',rd(SRC,'sw.js').replace('__VERSION__',v).replace('__FILES__',json.dumps(files)))
     print('版本',v,'大小',sum(os.path.getsize(os.path.join(HERE,f)) for f in files)//1024,'KB')
     try:
         from fontTools.ttLib import TTFont
