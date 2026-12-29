@@ -1,12 +1,12 @@
 """自動試玩：檢查每種題目只有一個正確答案、不重複、答案正確，再用畫面把每一關玩到拿貼紙。
 用法：在專案根目錄執行 python3 tests/street.py [截圖資料夾]"""
-import sys,threading,http.server,functools
+import os,sys,threading,http.server,functools
 from playwright.sync_api import sync_playwright
 shot=sys.argv[1] if len(sys.argv)>1 else None
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),Q);threading.Thread(target=srv.serve_forever,daemon=True).start()
-url=f'http://127.0.0.1:{srv.server_port}/index.html'
+url=f'http://127.0.0.1:{srv.server_port}/'+os.environ.get('PAGE','index.html')
 GEN='''()=>{const bad=[],out={};for(const [u,L] of Object.entries(UNITS))for(const l of L){const firsts=new Set;let dup=0;
 for(let r=0;r<100;r++){const qs=l.make();if(qs.length!==(l.id.endsWith('-x')?8:5))bad.push(l.id+' 題數 '+qs.length);
  const ks=qs.map(q=>q.key||q.say);if(new Set(ks).size<ks.length)dup++;firsts.add(JSON.stringify(qs[0]));

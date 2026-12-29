@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>貓咪數學街</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style id="css-app">
+:root{color-scheme:light dark;--bg:light-dark(#0d7a75,#07393a);--deep:light-dark(#095c59,#042627);--card:light-dark(#fff,#12494a);--ink:light-dark(#17302f,#f2fbf9);--soft:light-dark(#e3f4f1,#0b3334);--red:#d23c2b;--yolk:#ffcb3d;--dim:light-dark(#47615f,#b5d3cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.5 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,8vw,50px);line-height:1.05}h2{font-size:25px;line-height:1.3}
+button{font:inherit;color:inherit;border:0;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:4px solid var(--yolk);outline-offset:3px}
+main{max-width:820px;margin:auto;padding:16px 16px 40px}
+.btn{background:var(--red);color:#fff;border-radius:16px;padding:10px 22px;box-shadow:0 4px 0 #8f2116;font-size:20px;min-height:56px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f2116}
+.btn.alt{background:var(--yolk);color:#3a2a00;box-shadow:0 4px 0 #b98600}
+.btn.plain{background:var(--soft);color:var(--ink);box-shadow:none;font-size:17px;padding:8px 16px}
+.btn:disabled{opacity:.45;cursor:default}
+.ic{width:1.5em;height:1.5em;vertical-align:-.38em;margin-right:.3em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--card);color:var(--ink);border-radius:24px;padding:18px}
+.dim{color:var(--dim);font-size:15px}
+/* 首頁 */
+#scene{display:block;width:100%;height:clamp(230px,38vh,360px);background:#8fd3e8}
+.intro{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin-bottom:18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--deep);border-radius:18px;padding:6px;margin-bottom:20px}
+.tabs button{padding:4px;background:none;border-radius:13px;font-size:19px}.tabs [aria-pressed=true]{background:var(--yolk);color:#3a2a00}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:10px 0 24px}
+.tiles button{position:relative;background:var(--card);color:var(--ink);border-radius:20px;padding:12px 8px;box-shadow:0 5px 0 var(--deep);display:grid;grid-template-rows:92px auto;gap:6px;justify-items:center;align-items:center;font-size:18px;line-height:1.25}
+.tiles .shop{padding-top:32px;overflow:hidden}
+.shop::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:repeating-linear-gradient(90deg,#d23c2b 0 22px,#fff 22px 44px)}
+.tiles button:disabled{background:var(--deep);color:#cfe6e3;box-shadow:none;cursor:default}.shop:disabled::before{opacity:.25}.shop:disabled .pic{opacity:.45}
+.pic{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center;font-size:34px;line-height:1}.pic .ob{width:44px;height:44px}.pic .big{width:74px;height:74px}
+.tiles small{font-size:14px;color:var(--dim)}.tiles button:disabled small{color:#b5d3cf}
+.got{position:absolute;right:-5px;top:-7px;width:42px;height:42px;border:2px solid #fff;background:#095c59;border-radius:50%;padding:5px}
+.stick{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin:10px 0 26px}
+.stick button{position:relative;background:var(--deep);border-radius:14px;padding:8px}.stick svg{display:block;width:100%;max-height:74px}.stick .no svg{filter:brightness(0);opacity:.28}
+.stick em{position:absolute;right:4px;bottom:4px;background:var(--yolk);color:#3a2a00;font-style:normal;font-size:14px;border-radius:9px;padding:0 7px}
+@keyframes hop{40%{transform:translateY(-12px) rotate(-10deg)}70%{transform:rotate(8deg)}}.stick .hop svg{animation:hop .5s}
+details{background:var(--deep);border-radius:18px;padding:4px 18px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}details>div{padding-bottom:16px}
+.bar{display:grid;grid-template-columns:9em 1fr 4.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}.bar span:nth-child(2){height:12px;border-radius:9px;background:var(--bg);overflow:hidden}.bar u{display:block;height:100%;background:var(--yolk)}
+.shop .got{right:5px;top:28px}
+/* 作答 */
+.top{display:flex;gap:10px;align-items:center;margin-bottom:12px}.top .btn{flex:none;min-height:52px}.dots{flex:1;display:flex;gap:5px}.dots i{flex:1;height:12px;border-radius:9px;background:var(--deep)}.dots .y{background:var(--yolk)}.dots .c{background:#fff}
+.ask{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:end;margin-bottom:12px}
+.catb{background:none;padding:0;width:96px}.catb svg{display:block;width:100%}
+.bub{background:#fff;color:#17302f;border-radius:20px 20px 20px 4px;padding:14px 16px}.bub .btn{margin-top:8px;min-height:52px;box-shadow:none}
+.stage{margin-bottom:16px}
+.objs{display:grid;gap:8px;justify-content:center;grid-template-columns:repeat(var(--c,5),minmax(0,58px))}
+.objs .ob,.objs button{width:100%;aspect-ratio:1}.objs button{background:none;padding:2px;border-radius:50%;min-height:0}.objs button.on{box-shadow:0 0 0 4px var(--red)}
+.objs button svg{display:block;width:100%;height:100%}
+.opts{display:grid;grid-template-columns:repeat(var(--k,2),minmax(0,1fr));gap:12px}
+.opts>button{background:var(--soft);border-radius:18px;min-height:92px;padding:10px 6px;font-size:40px;line-height:1.1;display:grid;place-items:center}
+.opts .bad{opacity:.3}.opts .good{background:var(--yolk);color:#3a2a00}
+.opts .objs{width:100%;gap:4px;grid-template-columns:repeat(var(--c,5),minmax(0,30px))}
+.opts .face{width:min(74px,90%)}.opts .ic{width:58px;height:58px;margin:0}
+.opts .strip{display:block;width:100%;height:auto}
+.plate{background:var(--soft);border-radius:20px;padding:14px 10px;min-height:104px;display:grid;align-content:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}.two .objs{--c:3;grid-template-columns:repeat(3,minmax(0,46px));gap:5px}
+.bignum{font-size:76px;line-height:1;text-align:center}
+.seq{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.seq span{background:var(--soft);border-radius:14px;font-size:32px;min-height:64px;display:grid;place-items:center}.seq .q{background:var(--yolk);color:#3a2a00}
+.line{display:grid;grid-template-columns:repeat(var(--n),minmax(0,64px));gap:4px;justify-content:center;align-items:end}.line button{background:var(--soft);border-radius:14px;padding:4px 2px;min-height:64px}.line button.on{box-shadow:0 0 0 4px var(--red)}.line button.good{background:var(--yolk)}.line svg{width:100%;display:block}.stage .line{background:var(--soft);border-radius:14px;padding:6px 4px}
+.way{display:flex;align-items:center;margin-bottom:8px}.way.r{flex-direction:row-reverse}.way svg{height:44px;flex:none}.way i{flex:1;height:6px;border-radius:6px;background:var(--red);opacity:.35;margin:0 8px}
+.frame{display:grid;grid-template-columns:repeat(5,minmax(0,56px));gap:5px;justify-content:center}.frame span{aspect-ratio:1;border:3px solid var(--dim);border-radius:12px;padding:3px}.frame svg{display:block;width:100%}
+.bond{display:block;width:min(260px,80%);margin:0 auto 10px}
+.chip{justify-self:center;width:max-content;margin:0 auto 12px;background:var(--red);color:#fff;border-radius:12px;padding:3px 16px;font-size:24px;display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:16px}.addb{background:var(--soft);border:4px solid var(--yolk);border-radius:22px;padding:8px;width:92px;height:92px;box-shadow:0 4px 0 #b98600}.addb svg{display:block;width:100%;height:100%}.addb:active{transform:translateY(3px)}
+.order>button{position:relative}.order b{position:absolute;right:8px;top:6px;background:var(--red);color:#fff;border-radius:50%;width:36px;height:36px;font-size:22px;display:grid;place-items:center}
+@keyframes pop{from{transform:scale(.4)}}.new{animation:pop .22s}
+.fb{position:sticky;bottom:10px;margin-top:14px;border-radius:22px;padding:16px;background:#fff;color:#17302f;border:5px solid var(--yolk);box-shadow:0 8px 0 #0003}.fb.no{border-color:#ff9c8e;position:static}.fb h2{font-size:22px}
+.end{text-align:center}.end>svg{width:140px}.end .row{justify-content:center;margin-top:18px}.prize{animation:pop .5s;background:#095c59;border-radius:28px;padding:12px;width:150px!important;margin-top:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 教具 */
+.eq{font-size:44px;line-height:1.2;text-align:center;margin-top:12px;white-space:nowrap}.eq span,.eq em{font-style:normal;display:inline-block;min-width:1.4em;border-radius:12px;background:var(--yolk);color:#3a2a00}
+.frames{display:grid;gap:12px}.frames .frame{grid-template-columns:repeat(5,minmax(0,42px));gap:3px}.frames .frame span{border-width:2px;border-radius:9px;padding:2px}
+.tens{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;justify-content:center}.tens button{background:none;padding:2px;min-height:0}.b10{height:120px;width:13.2px;display:block}.b1{width:22px;height:22px;display:block}.ones{display:grid;grid-template-columns:repeat(2,22px);gap:4px;margin-left:6px}
+.tens button .b1{width:30px;height:30px}.tens button .b10{width:20px}.addb .b10{height:100%;margin:auto}.addb .b1{width:40px;height:40px;margin:auto}
+.clock{width:100%;max-width:130px;display:block;margin:auto}.big .clock{max-width:230px}
+.talk{position:relative;display:grid}.talk>button:first-child{background:var(--soft);border-radius:18px;min-height:92px;padding:10px 56px 10px 10px;font-size:36px;line-height:1.15;display:grid;place-items:center}.talk>button:first-child.bad{opacity:.3}.talk>button:first-child.good{background:var(--yolk);color:#3a2a00}
+.talk>button+button{position:absolute;right:6px;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;background:var(--yolk);color:#3a2a00;display:grid;place-items:center;padding:0}.talk>button+button .ic{width:28px;height:28px;margin:0}
+.gone{position:relative;opacity:.45}.gone::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,#0000 46%,#d23c2b 46% 54%,#0000 54%)}
+.cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}.cells button{background:var(--soft);border-radius:10px;padding:2px;min-height:44px;font-size:20px;display:grid;place-items:center}.cells button.on{box-shadow:0 0 0 4px var(--red)}.cells button.good{background:var(--yolk);color:#3a2a00}.cells .face{width:100%;display:block}.cells em{font-style:normal;background:var(--red);color:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-bottom:4px}.week :is(:first-child,:last-child){color:#e0503f}.month{text-align:center;font-size:26px;margin-bottom:6px}
+.day{width:170px;margin:auto;background:#fff;color:#17302f;border:3px solid #b9c4c2;border-top:26px solid var(--red);border-radius:12px;text-align:center;line-height:1.2;padding:8px}.day b{display:block;font-size:68px;line-height:1}
+.ruler{height:34px;margin:0 6px 6px}.ruler>div{display:flex;height:100%}.ruler button{flex:0 0 10%;min-height:0;padding:0;background:none}.ruler svg{display:block;width:100%;height:100%}.ruler .dim{white-space:nowrap}
+.fig{display:block;width:min(260px,90%);margin:auto}.pat{display:flex;gap:4px;justify-content:center;align-items:center}.pat .face{width:44px}.pat>span{width:48px;height:48px;border-radius:12px;background:var(--yolk);color:#3a2a00;display:grid;place-items:center;font-size:28px}
+.rec{width:100%;border-collapse:collapse;font-size:26px;text-align:center}.rec td{border:2px solid var(--dim);padding:4px}.rec .ob{width:44px;height:44px;display:block;margin:auto}.rec tr+tr .ob{width:14px;height:14px;display:inline-block;margin:1px}
+.talk.under>button:first-child{padding:10px 6px 62px;min-height:140px}.talk.under>button+button{right:auto;left:50%;top:auto;bottom:8px;translate:-50% 0}
+.ruler .dim{visibility:hidden}
+.opts .frames{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px}.opts .frames .frame{gap:2px}.opts .frames .frame span{border-width:1px;border-radius:5px;padding:1px}
+</style>
+<style id="css-coins" media="not all">
+:root{color-scheme:light dark;--bg:light-dark(#0d7a75,#07393a);--deep:light-dark(#095c59,#042627);--card:light-dark(#fff,#12494a);--ink:light-dark(#17302f,#f2fbf9);--soft:light-dark(#e3f4f1,#0b3334);--red:#d23c2b;--yolk:#ffcb3d;--dim:light-dark(#47615f,#b5d3cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.5 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,8vw,50px);line-height:1.05}h2{font-size:25px;line-height:1.25}
+button{font:inherit;color:inherit;border:0;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:4px solid var(--yolk);outline-offset:3px}
+main{max-width:820px;margin:auto;padding:16px 16px 40px}
+.btn{background:var(--red);color:#fff;border-radius:16px;padding:10px 22px;box-shadow:0 4px 0 #8f2116;font-size:19px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f2116}
+.btn.alt{background:var(--yolk);color:#3a2a00;box-shadow:0 4px 0 #b98600}
+.btn.plain{background:var(--soft);color:var(--ink);box-shadow:none;font-size:17px;padding:8px 16px}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);color:var(--ink);border-radius:24px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dim{color:var(--dim);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#scene{display:block;width:100%;height:clamp(250px,42vh,400px);background:#f4b942}
+.intro{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:end;margin-bottom:18px}
+.score{text-align:right;line-height:1.2}.score b{font-size:32px;color:var(--yolk)}
+#levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+.lv{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border-radius:20px;padding:12px 14px;box-shadow:0 5px 0 var(--deep)}
+.lv i{font-style:normal;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-size:26px}
+.lv b{display:block;font-size:20px;line-height:1.25}.lv:disabled{background:var(--deep);color:#cfe6e3;box-shadow:none;cursor:default}
+.lv:disabled i{background:var(--bg)}.lv:disabled .dim{color:#b5d3cf}.lv.final{grid-column:1/-1;background:var(--yolk);color:#3a2a00}.lv.final .dim{color:#5b4300}.lv.final:disabled{background:var(--deep);color:#cfe6e3}
+.stars{white-space:nowrap;display:flex}.stars svg{width:24px;height:24px}
+.two{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;text-align:center;font-size:34px}.two .pile{background:var(--soft);border-radius:18px;padding:12px 6px;align-self:stretch;align-content:center}.pile .on{outline-width:5px}.heard{text-align:center;margin-top:10px;font-size:20px;min-height:30px}
+.mode{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--deep);border-radius:18px;padding:6px;margin-bottom:14px}.mode button{padding:4px;background:none;border-radius:13px;font-size:19px}.mode [aria-pressed=true]{background:var(--yolk);color:#3a2a00}
+.kid .opts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.kid .opts button{min-height:112px;padding:10px}.kid .opts .pile{min-height:0;gap:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0 22px}.tiles button{position:relative;background:var(--card);color:var(--ink);border-radius:22px;padding:12px 8px;box-shadow:0 5px 0 var(--deep);display:grid;grid-template-rows:92px auto;gap:6px;justify-items:center;align-items:center;font-size:18px;line-height:1.25}.tiles .pic{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center}.tiles .pic>svg{width:48px;height:48px}.tiles .pic>.ic{width:24px;height:24px;margin:0}.tiles .got{position:absolute;right:-5px;top:-7px;width:38px;height:38px;border:2px solid #fff;background:#095c59;border-radius:50%;padding:5px}
+.ic{width:1.5em;height:1.5em;vertical-align:-.38em;margin-right:.3em}.kid .btn{font-size:20px;min-height:56px}.kid .bub .btn{background:var(--yolk);color:#3a2a00}.kid .opts .ic{width:64px;height:64px;margin:0}.catb{background:none;padding:0;width:104px}.catb svg{display:block;width:100%}.btn .m{vertical-align:middle;margin:2px}
+.desk{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:14px 0 26px;padding:16px 18px;border-radius:20px;background:var(--deep)}
+.stick{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:10px 0 26px}.stick button{position:relative;min-height:0;background:var(--deep);border-radius:14px;padding:6px}.stick svg{display:block;width:100%;max-height:70px}.stick em{position:absolute;right:4px;bottom:4px;background:var(--yolk);color:#3a2a00;font-style:normal;font-size:14px;border-radius:9px;padding:0 7px}@keyframes hop{40%{transform:translateY(-12px) rotate(-10deg)}70%{transform:rotate(8deg)}}.stick .hop svg{animation:hop .5s}.prize{animation:pop .5s}.stick .no svg{filter:brightness(0);opacity:.28}
+details{background:var(--deep);border-radius:18px;padding:4px 18px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}details>div{padding-bottom:16px}
+.bar{display:grid;grid-template-columns:6.5em 1fr 5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}.bar span:nth-child(2){height:12px;border-radius:9px;background:var(--bg);overflow:hidden}.bar u{display:block;height:100%;background:var(--yolk)}
+
+.m{--s:1;display:inline-grid;place-items:center;flex:none;border-radius:50%;font-size:calc(20px*var(--s));line-height:1;color:#2b2320;padding:0;min-height:0;box-shadow:inset 0 0 0 calc(3px*var(--s)) #0002,inset 0 2px 0 calc(3px*var(--s)) #fff6,0 3px 0 #0004}
+.m1{width:calc(44px*var(--s));height:calc(44px*var(--s));background:linear-gradient(145deg,#eeb184,#c67a48)}
+.m5{width:calc(50px*var(--s));height:calc(50px*var(--s));background:linear-gradient(145deg,#f4f6f7,#b3bdc3)}
+.m10{width:calc(58px*var(--s));height:calc(58px*var(--s));background:linear-gradient(145deg,#f4f6f7,#a7b2b9);font-size:calc(24px*var(--s))}
+.m50{width:calc(64px*var(--s));height:calc(64px*var(--s));background:linear-gradient(145deg,#ffe58a,#d9a322);font-size:calc(26px*var(--s))}
+.m100{width:calc(118px*var(--s));height:calc(56px*var(--s));border-radius:calc(7px*var(--s));background:linear-gradient(100deg,#f3a3a0,#e0726f 55%,#f3b0a4);font-size:calc(26px*var(--s))}
+button.m{transition:transform .12s}button.m:active{transform:scale(.92)}button.m.on{outline:4px solid var(--red);outline-offset:3px}
+@keyframes pop{from{transform:scale(.4)}}.new{animation:pop .22s}
+
+.top{display:flex;gap:10px;align-items:center;margin-bottom:12px}.top .btn{flex:none}.dots{flex:1;display:flex;gap:5px}.dots i{flex:1;height:12px;border-radius:9px;background:var(--deep)}.dots .y{background:var(--yolk)}.dots .n{background:#ff9c8e}.dots .c{background:#fff}
+.ask{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:end;margin-bottom:12px}.bub{background:#fff;color:#17302f;border-radius:20px 20px 20px 4px;padding:14px 16px}
+.bub .btn{margin-top:8px;background:#e3f4f1;color:#17302f}
+.pile{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;min-height:90px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}.opts button{background:var(--soft);border-radius:18px;min-height:76px;font-size:25px;display:grid;place-items:center}.opts .bad{opacity:.35}.opts .good{background:var(--yolk);color:#3a2a00}
+.goods{display:flex;gap:14px;align-items:center;justify-content:center;margin-bottom:12px}.goods svg{width:72px;height:72px}.goods span{white-space:nowrap}.goods{gap:10px}.tag{background:var(--red);color:#fff;border-radius:10px;padding:4px 14px;font-size:24px}
+.tray{border-radius:18px;background:var(--soft);padding:14px;min-height:110px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.bank{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:16px 0}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 2px}.sum b{font-size:22px}
+.fb{position:sticky;bottom:10px;margin-top:14px;border-radius:22px;padding:16px;background:#fff;color:#17302f;border:5px solid var(--yolk);box-shadow:0 8px 0 #0003}.fb.no{border-color:#ff9c8e}.fb.hint{position:static}.fb .pile{min-height:0;margin:10px 0;justify-content:flex-start;gap:6px}.fb h2{font-size:22px}
+.end{text-align:center}.end .stars{justify-content:center}.end .stars svg{width:72px;height:72px}.end .big{font-size:56px;line-height:1.1}.end>svg{width:150px}.end .row{justify-content:center;margin-top:18px}
+.total{text-align:center;font-size:40px;line-height:1.1;margin-bottom:12px}
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="數學街">
+<meta name="theme-color" content="#0d7a75">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Huninn;src:url(huninn.woff2) format("woff2");font-display:swap}
+html{touch-action:manipulation;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#net{background:#fff;color:#17302f;padding:12px 16px;font-size:16px;display:flex;gap:12px;align-items:center;justify-content:space-between}#net[hidden]{display:none}
+#net button{flex:none;background:#ffcb3d;color:#3a2a00;border-radius:12px;padding:6px 16px}
+</style>
+</head>
+<body>
+<div id="net" hidden></div>
+<div id="app"><main><h1>貓咪數學街</h1><p>開門準備中</p></main></div>
+<div id="coins"></div>
+<script>
+/* 共用圖案：物品、動物貼紙、貓咪老闆、圖示。全部是 SVG 字串，沒有外部圖檔。 */
+const ITEM=[
+ ['棒棒糖','<path d="M47 50h6v44h-6z" fill="#fff" stroke="#b9c4c2"/><circle cx="50" cy="34" r="27" fill="#e94f64"/><path d="M50 34c0-9 13-7 13 2s-12 16-22 9-9-25 6-29" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'],
+ ['汽水','<path d="M40 8h20v16l8 14v50q0 6-6 6H38q-6 0-6-6V38l8-14z" fill="#79d3e6"/><path d="M60 24l8 14v50q0 6-6 6h-6V24z" fill="#4eb3cc"/><path d="M32 48h36v24H32z" fill="#fff"/><circle cx="50" cy="60" r="8" fill="#d23c2b"/><path d="M38 4h24v8H38z" fill="#d23c2b"/>'],
+ ['冰棒','<path d="M45 68h10v26H45z" fill="#d9a766"/><path d="M28 34q0-28 22-28t22 28v36H28z" fill="#ff8c5a"/><path d="M60 8q12 5 12 26v36H60z" fill="#e66b3b"/><path d="M39 26v30M50 24v32" stroke="#ffd0b3" stroke-width="5" stroke-linecap="round"/>'],
+ ['皮球','<circle cx="50" cy="52" r="39" fill="#fff" stroke="#17302f" stroke-width="3"/><path d="M50 14a38 38 0 0 1 33 19L50 52z" fill="#d23c2b"/><path d="M83 71a38 38 0 0 1-33 19V52z" fill="#ffcb3d"/><path d="M17 71a38 38 0 0 1 0-38l33 19z" fill="#2f86c9"/><circle cx="50" cy="52" r="7" fill="#17302f"/>'],
+ ['鉛筆','<g transform="rotate(35 50 50)"><path d="M40 16h20v54H40z" fill="#ffcb3d"/><path d="M52 16h8v54h-8z" fill="#e0a51a"/><path d="M40 70h20L50 94z" fill="#f2d3a8"/><path d="M46 85h8l-4 9z" fill="#17302f"/><path d="M40 4h20v9H40z" fill="#f08a94"/><path d="M40 12h20v6H40z" fill="#b3bdc3"/></g>'],
+ ['麵包','<path d="M12 60q0-34 38-34t38 34v14q0 8-8 8H20q-8 0-8-8z" fill="#d98b3c"/><path d="M12 64h76v10q0 8-8 8H20q-8 0-8-8z" fill="#b56a24"/><path d="M30 36l8 16M47 31l6 18M64 33l5 17" stroke="#ffe0a8" stroke-width="5" stroke-linecap="round"/>'],
+ ['小汽車','<path d="M24 46l10-20h30l14 20z" fill="#bfe9f2"/><path d="M8 46h78q8 0 8 10v16H6V54q0-8 2-8z" fill="#d23c2b"/><path d="M6 62h88v10H6z" fill="#a52b1d"/><path d="M48 26v20" stroke="#d23c2b" stroke-width="5"/><g fill="#17302f"><circle cx="27" cy="73" r="12"/><circle cx="73" cy="73" r="12"/></g><g fill="#fff"><circle cx="27" cy="73" r="5"/><circle cx="73" cy="73" r="5"/></g>'],
+ ['氣球','<path d="M50 72q-8 12 2 24" fill="none" stroke="#b9c4c2" stroke-width="4"/><ellipse cx="50" cy="38" rx="29" ry="34" fill="#2f86c9"/><path d="M62 7a29 34 0 0 1-6 64q18-30 6-64z" fill="#216aa3"/><path d="M44 78l6-8 6 8z" fill="#2f86c9"/><ellipse cx="38" cy="26" rx="6" ry="9" fill="#b7dcf5"/>'],
+ ['蘋果','<path d="M50 28q-34-14-38 18-2 32 24 46 8 2 14-2 6 4 14 2 26-14 24-46-4-32-38-18z" fill="#d23c2b"/><path d="M72 23q16 4 16 23 2 32-24 46 20-32 8-69z" fill="#a52b1d"/><path d="M50 30q0-14 6-22" fill="none" stroke="#7b3f17" stroke-width="6" stroke-linecap="round"/><path d="M56 18q10-14 24-8-8 14-24 8z" fill="#4c9a3f"/>'],
+ ['小魚','<path d="M66 50l28-24v48z" fill="#e66b3b"/><ellipse cx="42" cy="50" rx="36" ry="25" fill="#ffcb3d"/><path d="M42 26q14 24 0 48M56 28q12 22 0 44" fill="none" stroke="#e66b3b" stroke-width="6"/><circle cx="22" cy="44" r="5" fill="#17302f"/>'],
+ ['香蕉','<path d="M22 12l10-4 4 12q0 40 50 46l2 10Q30 96 22 24z" fill="#ffd84d"/><path d="M22 24q8 72 66 52l0-4Q36 80 28 20z" fill="#dba51c"/><path d="M21 8l10-3 2 10-10 3z" fill="#7b3f17"/>'],
+ ['雨傘','<path d="M50 46v38q0 10 10 10t10-9" fill="none" stroke="#7b3f17" stroke-width="6" stroke-linecap="round"/><path d="M8 52q2-42 42-42t42 42q-10-9-21 0-10-9-21 0-11-9-21 0-11-9-21 0z" fill="#d23c2b"/><path d="M50 10q-20 14-21 42 10-9 21 0 11-9 21 0Q70 24 50 10z" fill="#ffcb3d"/><path d="M50 4v8" stroke="#7b3f17" stroke-width="5" stroke-linecap="round"/>'],
+ ['風箏','<path d="M50 66q-18 10-4 18t-6 14" fill="none" stroke="#e94f64" stroke-width="4" stroke-linecap="round"/><path d="M50 4l28 28-28 38-28-38z" fill="#2f86c9"/><path d="M50 4l28 28H50z" fill="#ffcb3d"/><path d="M50 70V32H22z" fill="#d23c2b"/>'],
+ ['蛋糕','<path d="M12 56h76v32q0 6-6 6H18q-6 0-6-6z" fill="#f2c07a"/><path d="M12 72h76v7H12z" fill="#d23c2b"/><path d="M12 60V48q0-10 10-10h56q10 0 10 10v12q-6 9-13 0-6 9-12 0-7 9-13 0-6 9-13 0-6 9-12 0-7 9-13 0z" fill="#ffd9e0"/><path d="M46 18h8v20h-8z" fill="#2f86c9"/><path d="M50 2q8 9 0 14-8-5 0-14z" fill="#ff9d2e"/>'],
+ ['小船','<path d="M47 8h5v56h-5z" fill="#7b3f17"/><path d="M54 12q30 18 32 44H54z" fill="#fff" stroke="#b9c4c2" stroke-width="2"/><path d="M45 20q-22 14-26 36h26z" fill="#ffcb3d"/><path d="M8 64h84q-6 26-22 26H30Q14 90 8 64z" fill="#d23c2b"/><path d="M8 64h84l-3 8H11z" fill="#a52b1d"/>'],
+ ['皇冠','<path d="M10 28l20 20L50 14l20 34 20-20-8 50H18z" fill="#ffcb3d"/><path d="M50 14l20 34 20-20-8 50H50z" fill="#e0a51a"/><path d="M18 78h64v12H18z" fill="#d23c2b"/><g fill="#2f86c9"><circle cx="10" cy="26" r="6"/><circle cx="50" cy="12" r="7"/><circle cx="90" cy="26" r="6"/></g>'],
+ ['火箭','<path d="M40 78h20l-10 20z" fill="#ff9d2e"/><path d="M32 52L16 76l18-2zM68 52l16 24-18-2z" fill="#a52b1d"/><path d="M50 4q22 22 18 60l-5 14H37l-5-14Q28 26 50 4z" fill="#fff"/><path d="M50 4q22 22 18 60l-5 14h-9Q64 40 50 4z" fill="#d5e0de"/><path d="M50 4q10 10 14 22H36Q40 14 50 4z" fill="#d23c2b"/><circle cx="50" cy="44" r="9" fill="#2f86c9" stroke="#17302f" stroke-width="3"/>'],
+ ['恐龍','<path d="M58 14h22q12 0 12 12v12H70v14q0 34-34 34Q14 86 4 66q18 8 26-8 8-14 22-14z" fill="#4c9a3f"/><path d="M32 80h12v16H32zM54 78h12v18H54z" fill="#39782f"/><path d="M52 16l-9 6 8 6-10 7 8 6-12 6 4 8-12 2" fill="none" stroke="#ffcb3d" stroke-width="5" stroke-linejoin="round"/><circle cx="76" cy="24" r="4" fill="#17302f"/><path d="M92 32H76" stroke="#17302f" stroke-width="3"/>'],
+ ['機器人','<path d="M50 4v14" stroke="#93a0a7" stroke-width="5"/><circle cx="50" cy="7" r="6" fill="#d23c2b"/><path d="M12 56h12v26H12zM76 56h12v26H76z" fill="#93a0a7"/><rect x="24" y="16" width="52" height="34" rx="9" fill="#79d3e6"/><rect x="24" y="53" width="52" height="34" rx="6" fill="#2f86c9"/><path d="M32 87h12v10H32zM56 87h12v10H56z" fill="#93a0a7"/><circle cx="39" cy="31" r="6" fill="#17302f"/><circle cx="61" cy="31" r="6" fill="#17302f"/><path d="M40 43h20" stroke="#17302f" stroke-width="4"/><circle cx="50" cy="69" r="8" fill="#ffcb3d"/>'],
+ ['小雞','<path d="M38 84v12M62 84v12" stroke="#e66b3b" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="54" r="35" fill="#ffd84d"/><path d="M64 22a35 35 0 0 1-4 66q24-30 4-66z" fill="#e9b52a"/><path d="M42 20q0-12 8-14 8 4 6 14" fill="#ffd84d"/><circle cx="37" cy="46" r="5" fill="#17302f"/><circle cx="63" cy="46" r="5" fill="#17302f"/><path d="M42 54h16l-8 11z" fill="#e66b3b"/>'],
+ ['星球','<circle cx="50" cy="50" r="29" fill="#e66b3b"/><path d="M60 23a29 29 0 0 1-18 55q36-12 18-55z" fill="#b94a20"/><path d="M24 40q20 8 40-6M23 56q24 8 46-8" fill="none" stroke="#ffb88a" stroke-width="5"/><path d="M23 60Q2 74 8 78q10 6 48-14 40-22 36-34-2-5-18 1" fill="none" stroke="#ffcb3d" stroke-width="6" stroke-linecap="round"/>'],
+ ['火車','<path d="M46 18h44v50H46z" fill="#2f86c9"/><path d="M56 28h24v20H56z" fill="#bfe9f2"/><path d="M42 12h52v8H42z" fill="#a52b1d"/><path d="M8 42h40v30H8z" fill="#d23c2b"/><path d="M16 22h14v20H16z" fill="#17302f"/><path d="M12 16h22v8H12z" fill="#ffcb3d"/><path d="M4 68h90v8H4z" fill="#17302f"/><g fill="#ffcb3d" stroke="#17302f" stroke-width="5"><circle cx="22" cy="82" r="10"/><circle cx="46" cy="82" r="10"/><circle cx="76" cy="80" r="13"/></g>'],
+ ['獎盃','<path d="M26 18H10q0 28 22 30M74 18h16q0 28-22 30" fill="none" stroke="#e0a51a" stroke-width="7"/><path d="M24 8h52q2 48-20 54v14H44V62Q22 56 24 8z" fill="#ffcb3d"/><path d="M62 8h14q2 48-20 54v14h-6V62q16-12 12-54z" fill="#e0a51a"/><path d="M30 76h40v16H30z" fill="#7b3f17"/><path d="M50 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff"/>']];
+const ICO={say:'<path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',ok:'<path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>',no:'<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/>',go:'<path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>',home:'<path d="M2 12L12 3l10 9h-3v9h-5v-6h-4v6H5v-9z" fill="currentColor"/>',again:'<path d="M19 12a7 7 0 1 1-2-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 2v7h-7z" fill="currentColor"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+const catG=mood=>`<path d="M22 138q-4-52 48-52t48 52z" fill="#d23c2b"/><path d="M96 92q24 12 22 46H98z" fill="#a52b1d"/><path d="M48 96h44v42H48z" fill="#fff"/><path d="M60 108h20v14H60z" fill="#ffcb3d"/>
+<path d="M22 44L24 6l28 18zM118 44L116 6 88 24z" fill="#e08a35"/><path d="M29 30l1-14 12 9zM111 30l-1-14-12 9z" fill="#ffc7b5"/>
+<ellipse cx="70" cy="58" rx="52" ry="42" fill="#f3a24a"/><path d="M104 27q18 14 18 31 0 34-38 41 26-22 20-72z" fill="#dd8430"/><ellipse cx="70" cy="74" rx="26" ry="19" fill="#fff2df"/>
+<path d="M70 17v15M57 19l3 12M83 19l-3 12" stroke="#b5601a" stroke-width="5" stroke-linecap="round"/>
+${mood==='happy'?'<path d="M40 56q8-11 16 0M84 56q8-11 16 0" fill="none" stroke="#2b2320" stroke-width="5" stroke-linecap="round"/>':'<ellipse cx="48" cy="54" rx="6" ry="8" fill="#2b2320"/><ellipse cx="92" cy="54" rx="6" ry="8" fill="#2b2320"/><circle cx="50" cy="51" r="2.500" fill="#fff"/><circle cx="94" cy="51" r="2.500" fill="#fff"/>'}
+<path d="M65 66h10l-5 6z" fill="#b5483a"/>${mood==='oops'?'<circle cx="70" cy="81" r="5" fill="#7c2a20"/>':'<path d="M58 75q6 8 12 0 6 8 12 0" fill="none" stroke="#7c2a20" stroke-width="4" stroke-linecap="round"/>'}
+<path d="M24 66l-16-4M24 74l-16 3M116 66l16-4M116 74l16 3" stroke="#fff2df" stroke-width="3" stroke-linecap="round"/>`;
+const cat=mood=>`<svg viewBox="0 0 140 138" role="img" aria-label="貓咪老闆">${catG(mood)}</svg>`;
+const svg=(inner,label,cls='')=>`<svg viewBox="0 0 100 100" role="img" aria-label="${label}" class="${cls}">${inner}</svg>`;
+
+/* 動物臉：[名字, 圖案] */
+const eyes=(y=50,a=36,b=64)=>`<circle cx="${a}" cy="${y}" r="5" fill="#17302f"/><circle cx="${b}" cy="${y}" r="5" fill="#17302f"/><circle cx="${a+1.5}" cy="${y-2}" r="1.700" fill="#fff"/><circle cx="${b+1.5}" cy="${y-2}" r="1.700" fill="#fff"/>`;
+const smile=(y=70,c='#17302f')=>`<path d="M42 ${y}q4 6 8 0 4 6 8 0" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+const nose=(y=63,c='#17302f')=>`<path d="M44 ${y}h12l-6 6z" fill="${c}"/>`;
+const head=(c,d)=>`<ellipse cx="50" cy="56" rx="38" ry="35" fill="${c}"/><path d="M72 28q16 12 16 28 0 24-26 33 20-24 10-61z" fill="${d}"/>`;
+const ears=(c,i,x=20,y=26,r=14)=>`<g fill="${c}"><circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${100-x}" cy="${y}" r="${r}"/></g><g fill="${i}"><circle cx="${x}" cy="${y}" r="${r*.5}"/><circle cx="${100-x}" cy="${y}" r="${r*.5}"/></g>`;
+const ANIMAL={
+ bear:['小熊',ears('#a5652f','#e2b07a')+head('#a5652f','#8a4f20')+'<ellipse cx="50" cy="69" rx="17" ry="13" fill="#f0d2a8"/>'+eyes()+nose()+smile(73)],
+ rabbit:['小兔子','<path d="M28 44Q14 4 30 3q14 2 12 38zM72 44Q86 4 70 3 56 5 58 41z" fill="#fff" stroke="#c9d6d4" stroke-width="2"/><path d="M31 36Q24 12 31 10q6 4 5 26zM69 36q7-24 0-26-6 4-5 26z" fill="#ffb3c1"/>'+head('#fff','#dfe9e8')+eyes()+nose(62,'#e94f64')+smile(70)],
+ panda:['熊貓',ears('#2b2f33','#2b2f33')+head('#fff','#dfe9e8')+'<ellipse cx="35" cy="51" rx="11" ry="13" fill="#2b2f33" transform="rotate(20 35 51)"/><ellipse cx="65" cy="51" rx="11" ry="13" fill="#2b2f33" transform="rotate(-20 65 51)"/><circle cx="36" cy="50" r="4" fill="#fff"/><circle cx="64" cy="50" r="4" fill="#fff"/>'+nose()+smile(72)],
+ pig:['小豬','<path d="M16 40l2-26 24 14zM84 40l-2-26-24 14z" fill="#f08a9c"/>'+head('#ffb3c1','#f08a9c')+eyes(48)+'<ellipse cx="50" cy="66" rx="15" ry="11" fill="#f08a9c"/><circle cx="44" cy="66" r="3.500" fill="#a63d55"/><circle cx="56" cy="66" r="3.500" fill="#a63d55"/>'],
+ frog:['青蛙','<circle cx="30" cy="26" r="15" fill="#5bb04a"/><circle cx="70" cy="26" r="15" fill="#5bb04a"/>'+head('#5bb04a','#418a34')+'<circle cx="30" cy="25" r="9" fill="#fff"/><circle cx="70" cy="25" r="9" fill="#fff"/><circle cx="31" cy="26" r="5" fill="#17302f"/><circle cx="69" cy="26" r="5" fill="#17302f"/><path d="M26 62q24 22 48 0" fill="none" stroke="#17302f" stroke-width="4" stroke-linecap="round"/>'],
+ dog:['小狗',head('#f0c88c','#dba95f')+'<path d="M20 28Q2 34 8 66q14 6 18-22zM80 28q18 6 12 38-14 6-18-22z" fill="#8a4f20"/><ellipse cx="50" cy="69" rx="17" ry="13" fill="#fff2df"/>'+eyes()+nose()+smile(73)+'<path d="M46 78h8v6q-4 5-8 0z" fill="#e94f64"/>'],
+ mouse:['小老鼠',ears('#9aa7b0','#ffc7d2',18,28,18)+head('#b4c0c8','#95a3ad')+eyes()+'<circle cx="50" cy="65" r="5" fill="#e94f64"/>'+smile(73)+'<path d="M30 66l-16-4M30 71l-16 3M70 66l16-4M70 71l16 3" stroke="#6c7a84" stroke-width="2"/>'],
+ lion:['獅子','<path d="M50 6l10 8 13-3 5 12 13 5-2 13 9 10-9 10 2 13-13 5-5 12-13-3-10 8-10-8-13 3-5-12-13-5 2-13-9-10 9-10-2-13 13-5 5-12 13 3z" fill="#c9691c"/><circle cx="50" cy="52" r="30" fill="#ffcb5a"/><path d="M66 27a30 30 0 0 1-6 54q20-24 6-54z" fill="#e9a92f"/>'+eyes(48,39,61)+nose(58)+smile(66)],
+ koala:['無尾熊',ears('#8d9aa3','#e8d3da',16,34,17)+head('#a7b4bc','#8d9aa3')+eyes(50,33,67)+'<ellipse cx="50" cy="60" rx="8" ry="12" fill="#2b2f33"/>'+smile(77)],
+ fox:['狐狸','<path d="M14 46l4-38 26 20zM86 46L82 8 56 28z" fill="#e66b25"/><path d="M22 32l2-14 11 9zM78 32l-2-14-11 9z" fill="#2b2f33"/>'+head('#e66b25','#c4521a')+'<path d="M13 60q18 2 37 14 19-12 37-14-3 31-37 31T13 60z" fill="#fff"/>'+eyes()+nose(68)],
+ tiger:['老虎',ears('#f59a2c','#fff')+head('#f59a2c','#dc7d15')+'<ellipse cx="50" cy="70" rx="18" ry="13" fill="#fff"/><path d="M50 22v14M40 24l3 10M60 24l-3 10M13 52l12 3M13 63l12 0M87 52l-12 3M87 63l-12 0" stroke="#17302f" stroke-width="5" stroke-linecap="round"/>'+eyes()+nose()+smile(73)],
+ cow:['乳牛','<path d="M22 26Q14 8 26 6q-1 10 9 16zM78 26Q86 8 74 6q1 10-9 16z" fill="#e8d2a0"/><path d="M18 40Q2 32 2 46q10 8 18 4zM82 40q16-8 16 6-10 8-18 4z" fill="#2b2f33"/>'+head('#fff','#dfe9e8')+'<path d="M16 42q6-20 28-20 4 20-10 32-14 2-18-12z" fill="#2b2f33"/>'+'<ellipse cx="50" cy="73" rx="22" ry="14" fill="#ffc7b5"/><circle cx="43" cy="72" r="3" fill="#a5604c"/><circle cx="57" cy="72" r="3" fill="#a5604c"/><circle cx="36" cy="48" r="8" fill="#fff"/>'+eyes(48)],
+ penguin:['企鵝','<ellipse cx="50" cy="52" rx="38" ry="42" fill="#26384a"/><path d="M50 32q14-14 26 4 6 30-10 50H34Q18 66 24 36q12-18 26-4z" fill="#fff"/>'+eyes(46,38,62)+'<path d="M40 56h20l-10 12z" fill="#ff9d2e"/><circle cx="30" cy="60" r="5" fill="#ffc7d2"/><circle cx="70" cy="60" r="5" fill="#ffc7d2"/>'],
+ owl:['貓頭鷹','<path d="M16 34L14 8l24 12h24L86 8l-2 26z" fill="#7b4a22"/><ellipse cx="50" cy="56" rx="38" ry="38" fill="#96602f"/><path d="M50 60q26 0 28 18-12 16-28 16T22 78q2-18 28-18z" fill="#e8c48f"/><circle cx="33" cy="44" r="17" fill="#fff"/><circle cx="67" cy="44" r="17" fill="#fff"/><circle cx="34" cy="45" r="9" fill="#17302f"/><circle cx="66" cy="45" r="9" fill="#17302f"/><path d="M43 56h14l-7 12z" fill="#ff9d2e"/>']
+};
+const animal=k=>svg(ANIMAL[k][1],ANIMAL[k][0],'ob');
+
+/* 可以數的東西：代號 → [名字, 量詞, ITEM 編號] */
+const THING={apple:['蘋果','個',8],ball:['皮球','個',3],balloon:['氣球','個',7],bread:['麵包','個',5],cake:['蛋糕','個',13],fish:['小魚','條',9],car:['小汽車','輛',6],pop:['冰棒','枝',2],banana:['香蕉','根',10],lolly:['棒棒糖','枝',0]};
+const thing=k=>svg(ITEM[THING[k][2]][1],THING[k][0],'ob');
+
+/* 換裝貼紙：配件代號 → [名字, 圖案]。貼紙代號寫成 "chef:bear"。 */
+const DRESS={
+ chef:['廚師','<path d="M28 34V22Q14 18 20 8q8-8 18-2 12-10 24 0 10-6 18 2 6 10-8 14v12z" fill="#fff" stroke="#c9d6d4" stroke-width="2"/><path d="M28 27h44v9H28z" fill="#e3ecea"/>'],
+ space:['太空人','<circle cx="50" cy="58" r="41" fill="#bfe9f2" opacity=".32"/><circle cx="50" cy="58" r="41" fill="none" stroke="#dfe9ee" stroke-width="6"/><path d="M22 38q8-14 22-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M22 90h56v9H22z" fill="#93a0a7"/><circle cx="50" cy="94" r="4" fill="#d23c2b"/>'],
+ pirate:['海盜','<path d="M14 36Q24 6 50 8t36 28Q50 24 14 36z" fill="#26384a"/><path d="M44 16l12 10M56 16L44 26" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M18 46l62-6" stroke="#17302f" stroke-width="3"/><ellipse cx="62" cy="57" rx="10" ry="9" fill="#17302f"/>'],
+ magic:['魔法師','<path d="M50 0l22 36H28z" fill="#3f51a8"/><path d="M50 0l22 36H56z" fill="#303f88"/><path d="M18 34q32-10 64 0v7q-32-9-64 0z" fill="#303f88"/><path d="M48 12l2 5 5 1-4 3 1 5-4-3-5 3 2-5-4-4h5z" fill="#ffcb3d"/>'],
+ party:['派對','<path d="M50 4l16 32H34z" fill="#ffcb3d"/><path d="M44 16h12l4 8H40zM36 32h28l2 5H34z" fill="#e94f64"/><circle cx="50" cy="5" r="5" fill="#2f86c9"/>'],
+ fire:['消防員','<path d="M22 38Q22 8 50 8t28 30z" fill="#d23c2b"/><path d="M62 11q16 6 16 27H66z" fill="#a52b1d"/><path d="M12 36h76v7H12z" fill="#a52b1d"/><path d="M42 16h16v12l-8 6-8-6z" fill="#ffcb3d"/>'],
+ cool:['酷酷','<path d="M18 50h64v4H18z" fill="#17302f"/><path d="M24 50h22v10q-3 8-11 8t-11-8zM54 50h22v10q-3 8-11 8t-11-8z" fill="#17302f"/><path d="M29 54l8 0M59 54h8" stroke="#8fd3e8" stroke-width="3" stroke-linecap="round"/>'],
+ music:['音樂家','<path d="M14 60Q10 14 50 14t36 46" fill="none" stroke="#17302f" stroke-width="7"/><rect x="5" y="50" width="16" height="26" rx="7" fill="#e94f64"/><rect x="79" y="50" width="16" height="26" rx="7" fill="#e94f64"/>'],
+ king:['國王','<path d="M26 36V12l12 11L50 6l12 17 12-11v24z" fill="#ffcb3d"/><path d="M50 6l12 17 12-11v24H50z" fill="#e0a51a"/><circle cx="50" cy="28" r="4" fill="#d23c2b"/>'],
+ snow:['冬天','<path d="M22 40Q22 10 50 10t28 30z" fill="#2f86c9"/><path d="M18 34h64v10H18z" fill="#fff"/><circle cx="50" cy="8" r="7" fill="#fff"/><path d="M22 88q28 12 56 0v10H22z" fill="#d23c2b"/>'],
+ farm:['農夫','<path d="M30 32Q30 10 50 10t20 22z" fill="#eec46a"/><path d="M8 38q42-18 84 0-42 10-84 0z" fill="#dba94a"/><path d="M30 28h40v6H30z" fill="#d23c2b"/>'],
+ police:['警察','<path d="M20 28Q24 8 50 8t30 20l-6 10H26z" fill="#2c5aa0"/><path d="M24 36h52q4 8-26 8t-26-8z" fill="#17302f"/><path d="M50 14l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffcb3d"/>'],
+ cowboy:['牛仔','<path d="M30 34q0-26 12-24 8 5 16 0 12-2 12 24z" fill="#9c5726"/><path d="M4 30q14 14 46 14t46-14q-4 20-46 20T4 30z" fill="#7b3f17"/><path d="M30 28h40v6H30z" fill="#ffcb3d"/>']};
+const STICK=k=>{const[a,b]=k.split(':');return b?[DRESS[a][0]+ANIMAL[b][0],`<g transform="translate(8 17) scale(.84)">${ANIMAL[b][1]}</g>${DRESS[a][1]}`]:ANIMAL[k]||({robot:ITEM[18]})[k]};
+</script>
+<script>
+/* 共用工具：亂數、語音、音效、出題小幫手、單元登錄。每個單元檔只需要呼叫 unit(...)。 */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a},one=a=>a[R(0,a.length-1)],rng=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i),rep=(v,n)=>Array(n).fill(v);
+const pickN=(a,n)=>shuf(a).slice(0,n);
+
+/* 語音 */
+const tts='speechSynthesis'in self;let U;
+const say4=t=>t.replace(/～/g,'到').replace(/ ?\+ ?/g,'加').replace(/ ?− ?/g,'減').replace(/ ?= ?/g,'，等於').replace(/(^|[^0-9第])2(?=[個條輛枝根隻盤本張棵點天排串組塊])/g,'$1兩');
+const speak=t=>{try{speechSynthesis.cancel();const u=U=new SpeechSynthesisUtterance(say4(t)),v=speechSynthesis.getVoices().find(x=>/^zh[-_]TW/i.test(x.lang));if(v)u.voice=v;u.lang='zh-TW';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+let ac;const tone=(...f)=>{try{ac=ac||new AudioContext();ac.resume();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}};
+
+/* 畫面小零件 */
+const many=(k,n,c=5)=>`<span class="objs" style="--c:${Math.min(c,Math.max(n,1))}">${rep(thing(k),n).join('')}</span>`;
+const face=k=>`<span class="face">${animal(k)}</span>`;
+const DOT=svg('<circle cx="50" cy="53" r="38" fill="#a52b1d"/><circle cx="50" cy="48" r="38" fill="#d23c2b"/><ellipse cx="38" cy="34" rx="10" ry="7" fill="#f08a7d"/>','圓片','ob');
+
+/* 選項：digits(正確答案, 範圍) 會做出不重複的數字按鈕 */
+const digits=(ans,lo,hi,n=4)=>{const w=rng(lo,hi).filter(x=>x!==ans).sort((a,b)=>Math.abs(a-ans)-Math.abs(b-ans)||Math.random()-.5).slice(0,n+1);return[ans,...pickN(w,n-1)].sort((a,b)=>a-b).map(x=>({h:''+x,ok:x===ans}))};
+/* 從幾種題型輪流出 n 題，同一關不重複。題型函式要回傳一個純資料的題目 */
+const mixq=(fns,n=5)=>{const o=[],seen=new Set,f=shuf(fns);for(let t=0;o.length<n&&t<400;t++){const q=f[o.length%f.length](),k=q.key||q.say;if(!seen.has(k)||t>300){seen.add(k);o.push(q)}}return o};
+
+/* 單元登錄。levels: {id, n 名稱, pic, st 貼紙代號, make()} */
+const UNITS={};
+/* dress 換裝主題：最後一個動物給小挑戰。例 'chef bear pig dog' */
+const unit=(id,levels,dress)=>{
+ if(dress){const[d,...a]=dress.split(' ');levels.forEach((l,i)=>l.st=d+':'+a[i]);levels.prize=d+':'+a[levels.length]}
+ const src=[...levels];
+ levels.push({id:id+'-x',n:'小挑戰',st:levels.prize,pic:'<svg class="ob big" viewBox="0 0 100 100">'+ITEM[22][1]+'</svg>',make:()=>{const o=[];for(let i=0;o.length<8;i++){const l=src[i%src.length],q=one(l.make());if(!o.some(x=>(x.key||x.say)===(q.key||q.say))||i>60)o.push(q)}return shuf(o)}});
+ UNITS[id]=levels};
+</script>
+<script>
+/* 各單元共用的教具和題目樣板 */
+const CO=[['#d23c2b','#a52b1d','紅色'],['#ffcb3d','#d99a12','黃色'],['#2f86c9','#216aa3','藍色'],['#4c9a3f','#39782f','綠色']];
+const STRIP=(h,inner,l)=>`<svg class="strip" viewBox="0 0 300 ${h}" role="img" aria-label="${l}">${inner}</svg>`;
+const pencil=(w,c,x=4)=>STRIP(44,`<g transform="translate(${x})"><path d="M0 8h14v28H0z" fill="#f08a94"/><path d="M14 8h${w-44}v28H14z" fill="${c[0]}"/><path d="M14 27h${w-44}v9H14z" fill="${c[1]}"/><path d="M${w-30} 8L${w} 22l-30 14z" fill="#f2d3a8"/><path d="M${w-10} 17l10 5-10 5z" fill="#17302f"/></g>`,c[2]+'鉛筆');
+const ribbon=(w,c,x=4)=>STRIP(44,`<path d="M${x} 8h${w}l-12 14 12 14H${x}z" fill="${c[0]}"/><path d="M${x} 27h${w-7}l7 9H${x}z" fill="${c[1]}"/>`,c[2]+'緞帶');
+
+const AK=Object.keys(ANIMAL),TK=Object.keys(THING),tn=k=>THING[k][0],tu=k=>THING[k][1];
+const GEK=['apple','ball','balloon','bread','cake'];/* 量詞都是「個」的東西 */
+const DOTB=svg('<circle cx="50" cy="53" r="38" fill="#216aa3"/><circle cx="50" cy="48" r="38" fill="#2f86c9"/><ellipse cx="38" cy="34" rx="10" ry="7" fill="#8cc3ea"/>','藍圓片','ob');
+const eq=s=>`<div class="eq">${s.replace('?','<span>?</span>')}</div>`;
+/* 十格盒：a 個紅、接著（或另起一盒）b 個藍 */
+const frames=(list)=>{const f=[];for(let i=0;i<list.length;i+=10)f.push(list.slice(i,i+10));return`<div class="frames">${f.map(x=>`<div class="frame">${rng(0,9).map(i=>`<span>${x[i]||''}</span>`).join('')}</div>`).join('')}</div>`};
+const tenbox=(n,k)=>frames(rep(k?thing(k):DOT,n));
+/* 十進位積木 */
+const block=v=>v===10?`<svg class="b10" viewBox="0 0 22 200" role="img" aria-label="一條十">${rng(0,9).map(i=>`<path d="M1 ${i*20+1}h20v18H1z" fill="${i%2?'#e0a51a':'#ffcb3d'}" stroke="#8a5f00" stroke-width="1.500"/>`).join('')}</svg>`:'<svg class="b1" viewBox="0 0 22 22" role="img" aria-label="一個一"><path d="M1 1h20v20H1z" fill="#2f86c9" stroke="#154a75" stroke-width="1.500"/></svg>';
+const blocks=n=>`<div class="tens">${rep(block(10),Math.floor(n/10)).join('')}<span class="ones">${rep(block(1),n%10).join('')}</span></div>`;
+const tens=n=>`${Math.floor(n/10)}個十`+(n%10?`，${n%10}個一`:'');
+/* 時鐘：t 是從12點起過了幾個半小時 */
+const clock=t=>{const h=(t%24)*15,m=t%2?180:0,p=(a,r)=>[50+r*Math.sin(a*Math.PI/180),50-r*Math.cos(a*Math.PI/180)].map(x=>x.toFixed(1)).join(' ');
+ return`<svg class="clock" viewBox="0 0 100 100" role="img" aria-label="時鐘"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#d23c2b" stroke-width="5"/>${rng(1,12).map(i=>{const[x,y]=p(i*30,36).split(' ');return`<text x="${x}" y="${+y+3.6}" font-size="10.500" text-anchor="middle" fill="#17302f">${i}</text>`}).join('')}<path d="M50 50L${p(m,29)}" stroke="#2f86c9" stroke-width="3.500" stroke-linecap="round"/><path d="M50 50L${p(h,18)}" stroke="#d23c2b" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="50" r="3.500" fill="#17302f"/></svg>`};
+/* 圖形 */
+const SH={tri:['三角形','<path d="M50 12L92 86H8z" fill="C"/>'],sq:['正方形','<path d="M16 16h68v68H16z" fill="C"/>'],rect:['長方形','<path d="M4 28h92v44H4z" fill="C"/>'],cir:['圓形','<circle cx="50" cy="50" r="38" fill="C"/>']};
+const COL=['#d23c2b','#f0a91c','#2f86c9','#4c9a3f','#8a5fb0'];
+const shape=(k,c,r=0,z=1)=>`<svg class="face" viewBox="0 0 100 100" role="img" aria-label="${SH[k][0]}"><g transform="rotate(${r} 50 50) translate(${50-50*z} ${50-50*z}) scale(${z})">${SH[k][1].replace('C',c)}</g></svg>`;
+/* 選項：附近的數，也放進常見的錯誤 */
+const around=(a,bad=[],lo=0,n=4)=>{const s=[...new Set([...shuf(bad),...shuf([a-1,a+1,a-2,a+2,a+3])])].filter(x=>x!==a&&x>=lo).slice(0,n-1);return[a,...s].sort((x,y)=>x-y).map(x=>({h:''+x,ok:x===a}))};
+/* 加減法 */
+const addq=(a,b,stage,x={})=>({key:`${a}+${b}`,t:'pick',stage:(stage||'')+eq(`${a} + ${b} = ?`),say:`${a}加${b}是多少？`,opts:around(a+b,a+b>10?[a+b-10,a+b-1,a+b+1]:[Math.abs(a-b)],1),tip:'從比較大的數開始，再往上數。',tip2:`從${Math.max(a,b)}開始，往上數${Math.min(a,b)}下。`,why:`${a} + ${b} = ${a+b}`,...x});
+const subq=(a,b,stage,x={})=>({key:`${a}-${b}`,t:'pick',stage:(stage||'')+eq(`${a} − ${b} = ?`),say:`${a}減${b}是多少？`,opts:around(a-b,[a-b-1,a-b+1,b]),tip:'減，就是拿走。想想看，會變少還是變多？',tip2:`從${a}開始，往回數${b}下。`,why:`${a} − ${b} = ${a-b}`,...x});
+const crossed=(k,a,b)=>`<div class="objs" style="--c:5">${rng(1,a).map(i=>i>a-b?`<span class="gone">${thing(k)}</span>`:thing(k)).join('')}</div>`;
+const plates=(k,a,j,b)=>`<div class="two"><div class="plate">${many(k,a,3)}</div><div class="plate">${many(j,b,3)}</div></div>`;
+const storyAdd=(a,b,pic)=>{const k=one(TK),u=tu(k);return{key:`sa${a},${b}`,t:'pick',stage:pic?plates(k,a,k,b):'',say:one([`盤子裡有${a}${u}${tn(k)}，又放進${b}${u}，一共有幾${u}？`,`小熊有${a}${u}${tn(k)}，小兔子有${b}${u}，合起來有幾${u}？`]),opts:around(a+b,[Math.abs(a-b)],1),tip:'放在一起，會變多。',tip2:`從${Math.max(a,b)}開始，往上數${Math.min(a,b)}下。`,why:`${a} + ${b} = ${a+b}`}};
+const storySub=(a,b,pic)=>{const k=one(TK),u=tu(k),p=pic?{objs:{k,n:a}}:{};return{key:`ss${a},${b}`,t:'pick',...p,say:one([`有${a}${u}${tn(k)}，拿走${b}${u}，還剩幾${u}？`,`小狗有${a}${u}${tn(k)}，送給小豬${b}${u}，還剩幾${u}？`]),opts:around(a-b,[a+b]),tip:pic?'把拿走的點起來，再數數看剩下的。':'拿走以後，會變少。',tip2:`從${a}開始，往回數${b}下。`,why:`${a} − ${b} = ${a-b}`}};
+const storyDiff=(a,b,pic)=>{const k=one(GEK);return{key:`sd${a},${b}`,t:'pick',stage:pic?`<div class="plate" style="margin-bottom:8px">${many(k,a)}</div><div class="plate">${many(k,b)}</div>`:'',say:`小熊有${a}個${tn(k)}，小兔子有${b}個。小熊比小兔子多幾個？`,opts:around(a-b,[a+b,a],1),tip:'一個對一個，看看小熊多出來的有幾個。',tip2:`從${b}往上數到${a}，數了幾下？`,why:`${a} − ${b} = ${a-b}，多${a-b}個`}};
+const whichEq=(a,b,plus)=>{const k=one(GEK),o=s=>`${a} ${s} ${b}`;return{key:`we${a},${b},${plus}`,t:'pick',cols:1,say:plus?`有${a}個${tn(k)}，又來了${b}個。要知道一共有幾個，用哪個算式？`:`有${a}個${tn(k)}，吃掉${b}個。要知道還剩幾個，用哪個算式？`.replace('吃掉',k==='ball'||k==='balloon'?'拿走':'吃掉'),opts:shuf([{h:o('+'),ok:!!plus,v:o('+')},{h:o('−'),ok:!plus,v:o('−')}]),tip:plus?'東西變多了，還是變少了？':'東西變多了，還是變少了？',tip2:'變多用加，變少用減。',why:`${plus?'變多了，用加的':'變少了，用減的'}，${a} ${plus?'+':'−'} ${b} = ${plus?a+b:a-b}`}};
+const sumCards=(n,lo=1)=>{const f=a=>`${a} + ${n-a}`,a=R(lo,n-lo),bad=shuf([-2,-1,1,2]).slice(0,2).map((d,i)=>{const x=R(lo,Math.max(lo,n+d-lo));return[x,n+d-x]}).filter(p=>p[1]>0);return{key:'sc'+n+a,t:'pick',cols:1,stage:`<div class="bignum">${n}</div>`,say:`哪一張卡片，加起來是${n}？`,opts:shuf([[a,n-a],...bad]).map(([x,y])=>({h:`${x} + ${y}`,ok:x+y===n,v:`${x} + ${y}`,tip:x+y>n?'這張加起來太多了。':'這張加起來還不夠。'})),tip2:'一張一張算算看，慢慢來。',why:`${a} + ${n-a} = ${n}`}};
+/* 數列 */
+const gapq=(lo,hi,st=1,n=5)=>{const s=lo+st*R(0,Math.floor((hi-lo)/st)-n+1),i=R(1,n-1),a=s+i*st,q=rng(0,n-1).map(j=>s+j*st);return{key:'g'+st+','+a+','+i,t:'pick',stage:`<div class="seq">${q.map((x,j)=>j===i?'<span class="q">?</span>':`<span>${x}</span>`).join('')}</div>`,say:st===1?'數字排隊，黃色格子是多少？':`${st}個一數，黃色格子是多少？`,opts:around(a,st===1?[a+10,a-10]:[a+1,a-1,a+st],lo>0?1:0),tip:'從最前面的數字開始，一個一個唸唸看。',tip2:st===1?`${a-1}的下一個，是多少呢？`:`${a-st}再多${st}，是多少呢？`,why:q.join('、')}};
+const bigq=(lo,hi,n=R(2,3))=>{const o=pickN(rng(lo,hi),n),m=R(0,1),t=m?Math.max(...o):Math.min(...o),w=(n===2?'比較':'最')+(m?'大':'小');return{key:'big'+o+m,t:'pick',cols:n,say:`哪一個數字${w}？`,opts:o.map(x=>({h:''+x,ok:x===t})),tip:'先看前面的十，有幾個十？',tip2:'十一樣多的話，再比後面的一。',why:`${t}${w}`}};
+const nextq=(lo,hi)=>{const n=R(lo+1,hi-1),d=R(0,1);return{key:'nx'+n+d,t:'pick',stage:`<div class="seq">${d?`<span>${n}</span><span class="q">?</span>`:`<span class="q">?</span><span>${n}</span>`}</div>`,say:d?`${n}的後面一個數，是多少？`:`${n}的前面一個數，是多少？`,opts:around(d?n+1:n-1,[d?n-1:n+1,n+10],1),tip:d?'往後數，會多1個。':'往前一個，會少1個。',tip2:`從${n-3>0?n-3:1}開始，慢慢往上數。`,why:d?`${n}、${n+1}，後面是${n+1}`:`${n-1}、${n}，前面是${n-1}`}};
+const blockq=(lo,hi)=>{const n=R(lo,hi);return{key:'bk'+n,t:'pick',stage:blocks(n),say:'1條是10，1個小方塊是1。這裡是多少？',opts:around(n,[n+10,n-10,(n%10)*10+Math.floor(n/10)].filter(x=>x>0),1),tip:'先數有幾條，1條就是10。',tip2:'長條10個10個數，再接著數小方塊。',why:`${tens(n)}，是${n}`}};
+const buildq=(lo,hi)=>{const n=R(lo,hi);return{key:'bd'+n,t:'build',n,stage:`<div class="bignum">${n}</div>`,say:`請用積木排出${n}。1條是10，1個小方塊是1。`,tip2:`${n}裡面，有幾個十？先放長條，再放小方塊。`,why:`${tens(n)}，是${n}`}};
+</script>
+<script>
+/* 一年級單元目錄（單元名稱與順序參考均一教育平台一年級類南一版章節表）。做好的單元在 UNITS 裡就會自動開放。 */
+const GRADES=[
+ {n:'一年級上',units:[['g1a-1','數到 10'],['g1a-2','比長短'],['g1a-3','分與合'],['g1a-4','順序和多少'],['g1a-5','數到 30'],['g1a-6','加一加'],['g1a-7','認識形狀'],['g1a-8','減一減與加減應用'],['g1a-9','讀鐘錶']]},
+ {n:'一年級下',units:[['g1b-1','數到 100'],['g1b-2','18 以內的加法'],['g1b-3','長度'],['g1b-4','18 以內的減法'],['g1b-5','圖形和形體'],['g1b-6','幾月幾日'],['g1b-7','錢幣'],['g1b-8','二位數的加減'],['g1b-9','做紀錄']]}];
+const UPIC={'g1a-1':'1 2 3','g1a-2':'<svg viewBox="0 0 100 60" width="90"><path d="M5 12h90v14H5z" fill="#d23c2b"/><path d="M5 36h50v14H5z" fill="#ffcb3d"/></svg>','g1a-3':'<svg viewBox="0 0 100 80" width="86"><path d="M50 20L24 60M50 20l26 40" stroke="#47615f" stroke-width="5"/><circle cx="50" cy="18" r="16" fill="#d23c2b"/><circle cx="24" cy="62" r="15" fill="#ffcb3d"/><circle cx="76" cy="62" r="15" fill="#2f86c9"/></svg>','g1a-4':animal('bear')+animal('rabbit')+animal('pig'),'g1a-5':'30','g1a-6':'1+2','g1a-7':'<svg viewBox="0 0 100 40" width="96"><circle cx="18" cy="20" r="15" fill="#d23c2b"/><path d="M50 4l17 31H33z" fill="#ffcb3d"/><path d="M72 6h26v28H72z" fill="#2f86c9"/></svg>','g1a-8':'5−2','g1a-9':'<svg viewBox="0 0 100 100" width="76"><circle cx="50" cy="50" r="42" fill="#fff" stroke="#d23c2b" stroke-width="8"/><path d="M50 24v26l18 12" fill="none" stroke="#17302f" stroke-width="7" stroke-linecap="round"/></svg>','g1b-1':'100','g1b-2':'9+5','g1b-3':'<svg viewBox="0 0 100 40" width="90"><path d="M2 6h96v28H2z" fill="#ffcb3d"/><path d="M14 6v12M26 6v18M38 6v12M50 6v18M62 6v12M74 6v18M86 6v12" stroke="#17302f" stroke-width="3"/></svg>','g1b-4':'13−6','g1b-5':'<svg viewBox="0 0 100 80" width="80"><path d="M10 28l36-18 36 18-36 18z" fill="#7cc4ea"/><path d="M10 28l36 18v34L10 62z" fill="#2f86c9"/><path d="M82 28L46 46v34l36-18z" fill="#216aa3"/></svg>','g1b-6':'<svg viewBox="0 0 100 100" width="74"><path d="M10 14h80v78H10z" fill="#fff" stroke="#47615f" stroke-width="3"/><path d="M10 14h80v22H10z" fill="#d23c2b"/><path d="M28 6v16M72 6v16" stroke="#17302f" stroke-width="6"/><path d="M24 50h12M44 50h12M64 50h12M24 66h12M44 66h12M64 66h12M24 80h12" stroke="#47615f" stroke-width="7"/></svg>','g1b-7':'<svg viewBox="0 0 100 60" width="96"><circle cx="30" cy="30" r="26" fill="#d9a322"/><circle cx="30" cy="30" r="21" fill="#ffe07a"/><circle cx="74" cy="34" r="21" fill="#93a0a7"/><circle cx="74" cy="34" r="16" fill="#eef1f2"/><g font-size="19" text-anchor="middle" fill="#2b2320"><text x="30" y="37">50</text><text x="74" y="41">10</text></g></svg>','g1b-8':'24+13','g1b-9':'<svg viewBox="0 0 100 70" width="84"><path d="M12 64V40h18v24z" fill="#d23c2b"/><path d="M41 64V14h18v50z" fill="#ffcb3d"/><path d="M70 64V28h18v36z" fill="#2f86c9"/><path d="M4 66h92" stroke="#47615f" stroke-width="4"/></svg>'};
+</script>
+<script>
+/* 一上 第一單元 數到 10 */
+{
+const K=Object.keys(THING),u=k=>THING[k][1],nm=k=>THING[k][0];
+const howmany=(a,b)=>()=>{const n=R(a,b),k=one(K);return{key:'h'+n,t:'pick',objs:{k,n},say:`有幾${u(k)}${nm(k)}？`,opts:digits(n,Math.max(1,a-1),Math.min(10,b+1)),tip:'點一個，數一個。數過的會畫圈圈。',tip2:'從1開始，一個一個慢慢點。最後數到的，就是答案。',why:`${rng(1,n).join('、')}，有${n}${u(k)}${nm(k)}`}};
+const which=(a,b)=>()=>{const n=R(a,b),k=one(K),o=pickN(rng(Math.max(1,a-1),Math.min(10,b+1)).filter(x=>x!==n&&Math.abs(x-n)<4),2);return{key:'w'+n,t:'pick',cols:1,stage:`<div class="bignum">${n}</div>`,say:`哪一盤有${n}${u(k)}${nm(k)}？`,opts:shuf([n,...o]).map(x=>({h:many(k,x),ok:x===n,tip:x<n?'這一盤太少了，再找找看。':'這一盤太多了，再找找看。'})),tip2:'一盤一盤數，慢慢來。',why:`這一盤有${n}${u(k)}`}};
+const put=(a,b)=>()=>{const n=R(a,b),k=one(K);return{key:'p'+n,t:'put',k,n,stage:`<div class="bignum">${n}</div>`,say:`請放${n}${u(k)}${nm(k)}到盤子裡。`,tip2:`數一數盤子裡的，剛好數到${n}就對了。`,why:`${rng(1,n).join('、')}，剛好${n}${u(k)}`}};
+const dots=(a,b)=>()=>{const n=R(a,b),k=one(K);return{key:'d'+n,t:'put',k:'dot',n,objs:{k,n},say:`有幾${u(k)}${nm(k)}，就放幾個圓片。`,tip2:`一${u(k)}${nm(k)}，放一個圓片，一個對一個。`,why:`${nm(k)}有${n}${u(k)}，圓片也有${n}個`}};
+const same=(a,b)=>()=>{const n=R(a,b),k=one(K),o=pickN([n-2,n-1,n+1,n+2].filter(x=>x>0&&x<11),2);return{key:'s'+n,t:'pick',cols:1,objs:{k,n},say:`${nm(k)}和哪一排圓片一樣多？`,opts:shuf([n,...o]).map(x=>({h:`<span class="objs" style="--c:${Math.min(5,x)}">${rep(DOT,x).join('')}</span>`,ok:x===n,tip:x<n?'這排圓片比較少。':'這排圓片比較多。'})),tip2:'先數上面有幾個，再找一樣多的圓片。',why:`都有${n}個，一樣多`}};
+const gap=(lo,hi)=>()=>{const s=R(lo,hi-4),i=R(1,3),n=s+i;return{key:'g'+n,t:'pick',stage:`<div class="seq">${rng(s,s+4).map((x,j)=>j===i?'<span class="q">?</span>':`<span>${x}</span>`).join('')}</div>`,say:'數字排隊，黃色格子是多少？',opts:digits(n,Math.max(1,n-3),Math.min(10,n+3)),tip:'從最前面的數字開始，一個一個唸唸看。',tip2:`${n-1}的下一個，是多少呢？`,why:`${rng(s,s+4).join('、')}，黃色格子是${n}`}};
+const L=[
+ {id:'g1a-1-1',n:'1～5 的數',st:'bear',pic:many('apple',3,3),make:()=>mixq([howmany(1,5),which(2,5),put(1,5),howmany(2,5),put(2,5)])},
+ {id:'g1a-1-2',n:'6～10 的數',st:'rabbit',pic:'<b>6 7 8</b>',make:()=>mixq([howmany(6,10),which(6,10),put(6,10),gap(1,10),howmany(5,9)])},
+ {id:'g1a-1-3',n:'表示數量',st:'panda',pic:rep(DOT,3).join(''),make:()=>mixq([dots(2,5),same(3,9),dots(5,10),same(4,10),gap(1,10)])}];
+L.prize='lion';unit('g1a-1',L);
+}
+</script>
+<script>
+/* 一上 第二單元 比長短 */
+{
+const S=STRIP;
+const lens=n=>{const s=pickN([80,115,150,185,220,255,288],7).slice(0,n);return s};
+const longer=n=>()=>{const w=lens(n),c=pickN(CO,n),big=R(0,1),t=big?Math.max(...w):Math.min(...w),P=one([[pencil,'枝','鉛筆'],[ribbon,'條','緞帶']]);
+ return{key:'l'+big+P[2]+n,t:'pick',cols:1,say:`哪一${P[1]}${P[2]}最${big?'長':'短'}？`.replace('最',n===2?'比較':'最'),opts:w.map((x,i)=>({h:P[0](x,c[i]),ok:x===t})),tip:'它們的左邊都對齊了，看看右邊，誰伸得最遠？',tip2:big?'右邊伸得最遠的，就是最長的。':'右邊最早停下來的，就是最短的。',why:`${c[w.indexOf(t)][2]}的${n===2?'比較':'最'}${big?'長':'短'}`}};
+const shift=()=>{const[a,b]=one([[190,120],[200,140],[170,110]]),c=pickN(CO,2),o=shuf([[a,4,0],[b,292-b,1]]);return{key:'z',t:'pick',cols:1,say:'小心看，兩條緞帶沒有對齊。哪一條比較長？',opts:o.map(([w,x,i])=>({h:ribbon(w,c[i],x),ok:!i})),tip:'比長短，要先把一邊對齊。想想看，把它移過去會怎麼樣？',tip2:'用手指量量看，從頭到尾，哪一條要走比較遠？',why:`對齊以後，${c[0][2]}的比較長`}};
+const bend=()=>{const c=pickN(CO,2),big=R(0,1),w=R(200,280),n=R(3,5),st=w/n;let d='M10 30';for(let i=0;i<n;i++)d+=`q${st/2} ${i%2?44:-44} ${st} 0`;
+ const L=p=>`<path d="${p[0]}" fill="none" stroke="${p[1][0]}" stroke-width="9" stroke-linecap="round"/>`;
+ return{key:'b'+big,t:'pick',cols:1,say:`兩條繩子的頭尾都對齊了。拉直以後，哪一條比較${big?'長':'短'}？`,opts:shuf([{h:S(60,L([d,c[0]]),'彎彎的繩子'),ok:!!big},{h:S(60,L([`M10 30h${w}`,c[1]]),'直直的繩子'),ok:!big}]),tip:'彎彎的繩子拉直以後，會變得怎麼樣？',tip2:'彎彎的繩子拉直，會伸得更遠。',why:big?'彎彎的繩子拉直以後，會變得比較長':'直直的繩子比較短，彎彎的繩子拉直會更長'}};
+const order=()=>{const w=lens(3),c=pickN(CO,3),up=R(0,1),r=[...w].sort((a,b)=>up?a-b:b-a);return{key:'o'+up,t:'order',cols:1,say:up?'從最短的開始，一個一個點到最長的。':'從最長的開始，一個一個點到最短的。',opts:w.map((x,i)=>({h:pencil(x,c[i]),r:r.indexOf(x)})),tip:up?'剩下的裡面，哪一枝最短？':'剩下的裡面，哪一枝最長？',why:up?'從短排到長，排好了':'從長排到短，排好了'}};
+/* 直線和曲線 */
+const LINE={s:['M10 80L90 20','M10 50H90','M50 8V92','M15 15L85 85','M8 62L92 40'],c:['M8 60Q30 5 50 50T92 40','M12 80Q50-20 88 80','M50 50q10-14 20 0t-20 20-34-20 34-36 42 30','M10 30q20 60 40 20t40 20','M20 15q70 10 30 40t30 32']};
+const ln=(t,d,c)=>svg(`<path d="${d}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`,t==='s'?'直線':'曲線','face');
+const curve=()=>{const w=one(['s','c']),o=w==='s'?'c':'s',n=R(2,3);return{key:'c'+w+n+Math.random(),t:'pick',cols:n,say:`哪一條是${w==='s'?'直直的直線':'彎彎的曲線'}？`,opts:shuf([{h:ln(w,one(LINE[w]),one(CO)[0]),ok:true},...pickN(LINE[o],n-1).map(d=>({h:ln(o,d,one(CO)[0]),ok:false}))]),tip:w==='s'?'直線沒有轉彎。用手指沿著它走走看。':'曲線會轉彎。用手指沿著它走走看。',tip2:w==='s'?'找一條一路直直走，都不轉彎的。':'找一條走起來會轉彎的。',why:w==='s'?'這條直直的，是直線':'這條彎彎的，是曲線'}};
+/* 高矮、厚薄、遠近 */
+const tree=(h,l)=>`<svg class="face" viewBox="0 0 100 180" role="img" aria-label="${l}"><path d="M0 172h100v8H0z" fill="#7b3f17"/><path d="M44 ${172-h*.4}h12V172H44z" fill="#9c5726"/><path d="M50 ${172-h}L${50-30} ${172-h*.3}h60z" fill="#4c9a3f"/><path d="M50 ${172-h}l30 ${h*.7}H58z" fill="#39782f"/></svg>`;
+const book=(h,c)=>S(100,`<path d="M20 ${96-h}h250v${h}H20z" fill="#fff" stroke="#b9c4c2" stroke-width="2"/><path d="M14 ${92-h}h262v8H14zM14 90h262v8H14z" fill="${c[0]}"/><path d="M14 ${92-h}h14v${h+6}H14z" fill="${c[1]}"/>`,c[2]+'的書');
+const tall=()=>{const n=R(2,3),h=pickN([60,90,125,160],n),b=R(0,1),t=b?Math.max(...h):Math.min(...h);return{key:'t'+b+n,t:'pick',cols:n,say:`哪一棵樹${n===2?'比較':'最'}${b?'高':'矮'}？`,opts:h.map(x=>({h:tree(x,'樹'),ok:x===t})),tip:'它們都站在地上。看看樹的頂端，誰在上面？',tip2:b?'樹頂最上面的，就是最高的。':'樹頂最下面的，就是最矮的。',why:`這棵樹${n===2?'比較':'最'}${b?'高':'矮'}`}};
+const thick=()=>{const h=pickN([12,34,58,78],2),c=pickN(CO,2),b=R(0,1),t=b?Math.max(...h):Math.min(...h);return{key:'k'+b,t:'pick',cols:1,say:`哪一本書比較${b?'厚':'薄'}？`,opts:h.map((x,i)=>({h:book(x,c[i]),ok:x===t})),tip:'看看書的旁邊，白白的紙，哪一本比較多？',tip2:b?'紙比較多的，就是比較厚的。':'紙比較少的，就是比較薄的。',why:`${c[h.indexOf(t)][2]}的書比較${b?'厚':'薄'}`}};
+const far=()=>{const a=pickN(Object.keys(ANIMAL),3),x=shuf([110,175,242]),b=R(0,1),t=b?Math.max(...x):Math.min(...x);return{key:'f'+b,t:'pick',cols:3,stage:S(110,`<path d="M0 84h300v26H0z" fill="#e2c48e"/><path d="M8 84V46l32-26 32 26v38z" fill="#ffcb3d"/><path d="M0 50l40-34 40 34-6 7-34-28L6 57z" fill="#d23c2b"/><path d="M31 56h18v28H31z" fill="#7b3f17"/>${a.map((k,i)=>`<svg x="${x[i]-4}" y="38" width="58" height="58" viewBox="0 0 100 100">${ANIMAL[k][1]}</svg>`).join('')}`,'房子和三隻小動物'),say:`誰離房子最${b?'遠':'近'}？`,opts:a.map((k,i)=>({h:face(k),ok:x[i]===t})),tip:'從房子出發，用手指走到每隻小動物那邊。',tip2:b?'走最久才會到的，就是最遠的。':'最快走到的，就是最近的。',why:`${ANIMAL[a[x.indexOf(t)]][0]}離房子最${b?'遠':'近'}`}};
+const L=[
+ {id:'g1a-2-1',n:'哪個比較長',st:'pig',pic:UPIC['g1a-2'],make:()=>mixq([longer(2),longer(3),shift,bend,order])},
+ {id:'g1a-2-2',n:'直線和曲線',st:'frog',pic:ln('s',LINE.s[0],'#d23c2b').replace('face','ob')+ln('c',LINE.c[0],'#2f86c9').replace('face','ob'),make:()=>mixq([curve])},
+ {id:'g1a-2-3',n:'高矮、厚薄、遠近',st:'dog',pic:tree(80,'矮樹').replace('class="face"','width="44"')+tree(160,'高樹').replace('class="face"','width="44"'),make:()=>mixq([tall,thick,far,tall,far])}];
+L.prize='fox';unit('g1a-2',L);
+}
+</script>
+<script>
+/* 一上 第三單元 分與合 */
+{
+const K=Object.keys(THING),u=k=>THING[k][1],nm=k=>THING[k][0];
+const bond=(t,a,b)=>`<svg class="bond" viewBox="0 0 200 128" role="img" aria-label="分與合"><path d="M100 34L48 92M100 34l52 58" stroke="#8aa5a3" stroke-width="6"/>${[[100,32,t,'#d23c2b','#fff'],[48,94,a,'#2f86c9','#fff'],[152,94,b,'#ffcb3d','#3a2a00']].map(([x,y,v,c,f])=>`<circle cx="${x}" cy="${y}" r="30" fill="${c}"/><text x="${x}" y="${y+12}" font-size="34" text-anchor="middle" fill="${f}">${v}</text>`).join('')}</svg>`;
+const BOX='<svg viewBox="0 0 100 90" width="96" role="img" aria-label="蓋起來的盒子"><path d="M10 34h80v50H10z" fill="#c98a4b"/><path d="M70 34h20v50H70z" fill="#a86c31"/><path d="M4 22h92v16H4z" fill="#dfa866"/><text x="50" y="72" font-size="36" text-anchor="middle" fill="#fff">?</text></svg>';
+const split=()=>{const n=R(3,9),a=R(1,n-1),k=one(K);return{key:'s'+n+a,t:'split',k,n,want:a,say:`這裡有${n}${u(k)}${nm(k)}。點一點，把${a}${u(k)}分到右邊的盤子。`,tip2:`右邊的盤子，要剛好${a}${u(k)}。`,why:`${n}可以分成${n-a}和${a}`}};
+const hide=(lo,hi)=>()=>{const n=R(lo,hi),a=R(1,n-1),k=one(K);return{key:'h'+n+a,t:'pick',stage:`<span class="chip">一共 ${n}</span><div class="two"><div class="plate">${many(k,a,3)}</div><div class="plate" style="justify-items:center">${BOX}</div></div>`,say:`一共有${n}${u(k)}${nm(k)}。外面有${a}${u(k)}，盒子裡藏了幾${u(k)}？`,opts:digits(n-a,1,Math.max(5,n)),tip:`外面是${a}。從${a}再往上數，數到${n}，數了幾下？`,tip2:`伸出${n}根手指頭，彎下${a}根，看看還有幾根？`,why:`${n}可以分成${a}和${n-a}`}};
+const bq=(lo,hi)=>()=>{const n=R(lo,hi),a=R(1,n-1),l=R(0,1);return{key:'b'+n+a,t:'pick',stage:l?bond(n,a,'?'):bond(n,'?',a),say:`${n}可以分成${a}和多少？`,opts:digits(n-a,1,Math.max(5,n)),tip:`從${a}往上數到${n}，數了幾下？`,tip2:`伸出${n}根手指頭，彎下${a}根，看看還有幾根？`,why:`${n}可以分成${a}和${n-a}`}};
+const join=()=>{const a=R(1,5),b=R(1,Math.min(5,10-a)),k=one(K);return{key:'j'+a+b,t:'pick',stage:`<div class="two"><div class="plate">${many(k,a,3)}</div><div class="plate">${many(k,b,3)}</div></div>`,say:`左邊有${a}${u(k)}，右邊有${b}${u(k)}。合起來是幾${u(k)}？`,opts:digits(a+b,1,10),tip:'兩邊都要數喔。',tip2:`左邊是${a}，從${a}接著往上數右邊的。`,why:`${a}和${b}，合起來是${a+b}`}};
+const jb=()=>{const a=R(1,6),b=R(1,Math.min(6,9-a));return{key:'k'+a+b,t:'pick',stage:bond('?',a,b),say:`${a}和${b}，合起來是多少？`,opts:digits(a+b,1,10),tip:`從${a}開始，再往上數${b}下。`,tip2:a<6&&b<6?`左手伸${a}根，右手伸${b}根，一共有幾根手指頭？`:`從比較大的${Math.max(a,b)}開始，往上數${Math.min(a,b)}下。`,why:`${a}和${b}，合起來是${a+b}`}};
+const ten=()=>{const a=R(1,9),k=one(K);return{key:'t'+a,t:'pick',stage:`<div class="frame">${rng(1,10).map(i=>`<span>${i<=a?thing(k):''}</span>`).join('')}</div>`,say:`盒子有10格，已經放了${a}${u(k)}。還要再放幾${u(k)}，才會滿？`,opts:digits(10-a,1,9),tip:'數一數，空空的格子有幾格？',tip2:'一排有5格。從空格開始，一格一格數。',why:`${a}和${10-a}，合起來是10`}};
+const pair=()=>{const a=R(1,5),bad=shuf(rng(1,9).flatMap(x=>rng(x,9).filter(y=>x+y!==10&&Math.abs(x+y-10)<3).map(y=>[x,y]))).slice(0,2);return{key:'p'+a,t:'pick',cols:1,say:'哪兩個數字，合起來是10？',opts:shuf([[a,10-a],...bad]).map(([x,y])=>({h:`${x} 和 ${y}`,ok:x+y===10,tip:`${x}和${y}，合起來是${x+y}，${x+y<10?'還不到10':'超過10了'}。`})),tip2:'伸出10根手指頭，彎彎看，分成兩邊。',why:`${a}和${10-a}，合起來是10`}};
+const tb=()=>{const q=bq(10,10)();return{...q,key:'q'+q.say}};
+const L=[
+ {id:'g1a-3-1',n:'分一分',st:'mouse',pic:`<b>5</b>${ic('go')}<b>3 2</b>`,make:()=>mixq([split,hide(3,6),split,bq(3,6),hide(5,9)])},
+ {id:'g1a-3-2',n:'合起來',st:'koala',pic:many('apple',2,2)+'<b>+</b>'+many('apple',1,1),make:()=>mixq([join,join,jb])},
+ {id:'g1a-3-3',n:'10 的分與合',st:'tiger',pic:'<b>10</b>',make:()=>mixq([ten,ten,pair,tb,pair])}];
+L.prize='owl';unit('g1a-3',L);
+}
+</script>
+<script>
+/* 一上 第四單元 順序和多少 */
+{
+const K=Object.keys(THING),A=Object.keys(ANIMAL),u=k=>THING[k][1],nm=k=>THING[k][0];
+const FLAG='<svg viewBox="0 0 40 44" role="img" aria-label="旗子"><path d="M8 2v40" stroke="#7b3f17" stroke-width="5" stroke-linecap="round"/><path d="M10 4l28 10-28 11z" fill="#d23c2b"/></svg>';
+const way=r=>`<div class="way ${r?'r':''}">${FLAG}<i></i></div>`,side=r=>r?'右邊':'左邊';
+const setup=()=>{const n=R(5,7),a=pickN(A,n),r=R(0,1);return{n,a,r,at:i=>a[r?n-i:i-1]}};
+const nth=()=>{const{n,a,r,at}=setup(),i=R(2,n-1);return{key:'n'+i+r,t:'mark',one:1,pre:way(r),cells:a.map(animal),need:[r?n-i:i-1],say:`從${side(r)}的旗子開始數，第${i}隻是誰？點點看。`,tip:'從旗子那邊開始，旗子旁邊的是第1隻。',tip2:`一隻一隻點著數，數到${i}就停下來。`,why:`第${i}隻是${ANIMAL[at(i)][0]}`}};
+const rank=()=>{const{n,a,r,at}=setup(),i=R(1,n),k=at(i);return{key:'r'+i+r,t:'pick',cols:3,stage:way(r)+`<div class="line" style="--n:${n}">${a.map(animal).join('')}</div>`,say:`從${side(r)}的旗子開始數，${ANIMAL[k][0]}排第幾？`,opts:digits(i,1,n,3).map(o=>({...o,h:`第${o.h}`})),face:k,tip:'旗子旁邊的是第1。往後一隻一隻數。',tip2:`用手指從旗子開始，數到${ANIMAL[k][0]}就停。`,why:`${ANIMAL[k][0]}排第${i}`}};
+const first=()=>{const{n,a,r}=setup(),i=R(2,Math.min(4,n-1));return{key:'f'+i+r,t:'mark',pre:way(r),cells:a.map(animal),need:rng(1,i).map(j=>r?n-j:j-1).sort((x,y)=>x-y),say:`從${side(r)}的旗子開始，把前面${i}隻小動物都點起來。`,tip:`要點${i}隻，不是只點1隻喔。`,tip2:`從旗子旁邊開始，點滿${i}隻。`,why:`前面${i}隻，都點到了`}};
+const two=()=>{const a=R(2,9),b=one(rng(2,9).filter(x=>x!==a&&Math.abs(x-a)<4)),[k,j]=pickN(K,2),m=R(0,1),t=m?Math.max(a,b):Math.min(a,b);return{key:'m'+a+b+m,t:'pick',cols:1,say:`哪一種比較${m?'多':'少'}？${nm(k)}，還是${nm(j)}？`,opts:shuf([[a,k],[b,j]]).map(([x,y])=>({h:many(y,x),ok:x===t})),tip:'兩邊都數數看。',tip2:'上面一個對下面一個，看看哪一種有剩下來。',why:`${Math.max(a,b)}比${Math.min(a,b)}多，所以${t===a?nm(k):nm(j)}比較${m?'多':'少'}`}};
+const num=()=>{const n=R(2,3),o=pickN(rng(1,10),n),m=R(0,1),t=m?Math.max(...o):Math.min(...o);return{key:'d'+o.join()+m,t:'pick',cols:n,say:`哪一個數字${n===2?'比較':'最'}${m?'大':'小'}？`,opts:o.map(x=>({h:''+x,ok:x===t})),tip:m?'從1開始數，越後面數到的越大。':'從1開始數，越早數到的越小。',tip2:'伸出手指頭比比看，每個數字要伸幾根？',why:`${t}${n===2?'比較':'最'}${m?'大':'小'}`}};
+const enough=()=>{const a=R(3,7),y=R(0,1),b=y?R(a,a+2):R(Math.max(1,a-2),a-1),k=one(['apple','ball','balloon','bread','cake']),z=one(A);return{key:'e'+a+b,t:'pick',stage:`<div class="plate" style="margin-bottom:8px"><span class="objs" style="--c:5">${rep(animal(z),a).join('')}</span></div><div class="plate"><span class="objs" style="--c:5">${rep(thing(k),b).join('')}</span></div>`,say:`每隻${ANIMAL[z][0]}都要1個${nm(k)}。${nm(k)}夠不夠？夠，按勾勾。不夠，按叉叉。`,opts:[{h:`<span style="color:#1c8a4e">${ic('ok')}</span>`,ok:!!y},{h:`<span style="color:#d23c2b">${ic('no')}</span>`,ok:!y}],tip:'一隻小動物，對一個，連連看。',tip2:'先數有幾隻小動物，再數有幾個。',why:`有${a}隻${ANIMAL[z][0]}，${b}個${nm(k)}，${y?'夠了':'不夠'}`}};
+const L=[
+ {id:'g1a-4-1',n:'第幾個',st:'cow',pic:'<b>第3</b>'+animal('rabbit'),make:()=>mixq([nth,rank,first,nth,rank])},
+ {id:'g1a-4-2',n:'比多少',st:'penguin',pic:many('apple',3,3)+many('ball',2,2),make:()=>mixq([two,num,enough,two,num])}];
+L.prize='robot';unit('g1a-4',L);
+}
+</script>
+<script>
+/* 一上 第五單元 數到 30 */
+{
+const count=(a,b)=>()=>{const n=R(a,b),k=one(TK),u=tu(k);return{key:'c'+n,t:'pick',...(n<=20&&R(0,1)?{objs:{k,n}}:{stage:tenbox(n,k)}),say:`有幾${u}${tn(k)}？`,opts:around(n,[n-10,n+10].filter(x=>x>0&&x<=31),1),tip:'一排有5個。先找到10個，再接著數。',tip2:'滿滿的一盒是10。從10接著往上數。',why:`${tens(n)}，一共${n}${u}`}};
+const which=(a,b)=>()=>{const n=R(a,b),o=pickN([n-3,n-2,n+2,n+3].filter(x=>x>=5&&x<=30),2);return{key:'w'+n,t:'pick',cols:1,stage:`<div class="bignum">${n}</div>`,say:`哪一邊有${n}個圓片？`,opts:shuf([n,...o]).map(x=>({h:tenbox(x),ok:x===n,tip:x<n?'這邊太少了，再找找看。':'這邊太多了，再找找看。'})),tip2:'滿滿的一盒是10，再數沒滿的那一盒。',why:`${tens(n)}，是${n}`}};
+const more=()=>{const a=R(8,27),b=a+R(2,Math.min(5,30-a)),m=R(0,1),t=m?b:a;return{key:'m'+a+b+m,t:'pick',cols:1,say:`哪一邊的圓片比較${m?'多':'少'}？`,opts:shuf([a,b]).map(x=>({h:tenbox(x),ok:x===t})),tip:'先看看滿滿的盒子有幾盒。',tip2:'滿滿的盒子一樣多，就比沒滿的那一盒。',why:`${b}比${a}多`}};
+unit('g1a-5',[
+ {id:'g1a-5-1',n:'11～20 的數',pic:'<b>11 12</b>',make:()=>mixq([count(11,20),which(11,20),()=>buildq(11,20),()=>gapq(5,20),count(11,20)])},
+ {id:'g1a-5-2',n:'21～30 的數',pic:'<b>21 22</b>',make:()=>mixq([count(21,30),()=>gapq(14,30),()=>nextq(12,30),()=>buildq(21,30),which(21,30)])},
+ {id:'g1a-5-3',n:'表示數量',pic:DOT+DOT+DOT,make:()=>mixq([more,()=>buildq(11,30),()=>blockq(11,30),()=>bigq(5,30),()=>buildq(11,30)])}
+],'chef bear rabbit pig dog');
+}
+</script>
+<script>
+/* 一上 第六單元 加一加 */
+{
+const pr=()=>{const a=R(1,8);return[a,R(1,Math.min(9-a+1,8))]};
+const pic=()=>{const[a,b]=pr(),k=one(TK);return addq(a,b,plates(k,a,k,b))};
+const swap=()=>{let a=R(1,7),b=R(1,9-a);if(a===b)b===1?b=3:b--;return{key:'w'+a+b,t:'pick',stage:frames([...rep(DOT,a),...rep(DOTB,b)])+`<div class="eq">${a} + ${b} = ${a+b}</div>`+eq(`${b} + ${a} = ?`),say:`${a}加${b}是${a+b}。換過來，${b}加${a}是多少？`,opts:around(a+b,[Math.abs(a-b)],1),tip:'圓片有變多，或是變少嗎？',tip2:'只是換位子，圓片一個都沒有少，也沒有多。',why:`換位子，還是一樣多。${b} + ${a} = ${a+b}`}};
+const same=()=>{let a=R(1,7),b=R(1,9-a);if(a===b)a=b===1?4:b-1;const f=(x,y)=>`${x} + ${y}`;return{key:'s'+a+b,t:'pick',cols:1,stage:`<div class="eq">${f(a,b)}</div>`,say:`哪一張，和${a}加${b}一樣多？`,opts:shuf([[b,a],[b+1,a],[b,a+2]]).map(([x,y])=>({h:f(x,y),ok:x===b&&y===a,v:f(x,y)})),tip:'兩個數字換位子，還是一樣多。',tip2:`找一找，哪一張也有${a}，也有${b}？`,why:`${f(a,b)}和${f(b,a)}，都是${a+b}`}};
+unit('g1a-6',[
+ {id:'g1a-6-1',n:'10 以內的加法',pic:many('apple',2,2)+'<b>+</b>'+many('apple',1,1),make:()=>mixq([pic,()=>storyAdd(...pr(),1),pic])},
+ {id:'g1a-6-2',n:'換位子一樣多嗎',pic:'<b>4+5</b>',make:()=>mixq([swap,same])},
+ {id:'g1a-6-3',n:'加法心算',pic:'<b>3+2</b>',make:()=>mixq([()=>addq(...pr()),()=>sumCards(R(4,10)),()=>addq(...pr())])}
+],'space bear panda mouse tiger');
+}
+</script>
+<script>
+/* 一上 第七單元 認識形狀 */
+{
+const B={ball:['球',c=>`<circle cx="50" cy="50" r="38" fill="${c}"/><path d="M68 18a38 38 0 0 1-8 69q24-30 8-69z" fill="#0003"/><ellipse cx="36" cy="32" rx="10" ry="7" fill="#fff8"/>`],can:['罐子',c=>`<path d="M22 22v58q28 16 56 0V22z" fill="${c}"/><path d="M62 28v60q10-2 16-8V22z" fill="#0003"/><ellipse cx="50" cy="22" rx="28" ry="11" fill="#e9eff1" stroke="${c}" stroke-width="4"/>`],box:['長盒子',c=>`<path d="M4 38h68v40H4z" fill="${c}"/><path d="M4 38l20-16h72L72 38z" fill="${c}"/><path d="M4 38l20-16h72L72 38z" fill="#fff6"/><path d="M72 38l24-16v40L72 78z" fill="${c}"/><path d="M72 38l24-16v40L72 78z" fill="#0004"/>`],cube:['方塊',c=>`<path d="M14 36h50v50H14z" fill="${c}"/><path d="M14 36l20-20h50L64 36z" fill="${c}"/><path d="M14 36l20-20h50L64 36z" fill="#fff6"/><path d="M64 36l20-20v50L64 86z" fill="${c}"/><path d="M64 36l20-20v50L64 86z" fill="#0004"/>`]};
+const body=(k,c=one(COL))=>svg(B[k][1](c),B[k][0],'face');
+const roll=()=>{const r=R(0,1),y=one(r?['ball','can']:['box','cube']),n=r?['box','cube']:['ball'];return{key:'r'+y+r,t:'pick',cols:r?3:2,say:r?'哪一個會滾來滾去？':'哪一個平平的，可以往上疊？',opts:shuf([y,...n]).map(k=>({h:body(k),ok:k===y})),tip:r?'圓圓的地方，才會滾。':'球放在上面會怎麼樣？',tip2:'想想看，家裡的球和盒子，推一下會怎麼樣？',why:r?`${B[y][0]}有圓圓的地方，會滾`:`${B[y][0]}有平平的面，可以疊起來`}};
+const odd=()=>{const[a,b]=pickN(Object.keys(B),2),c=one(COL),n=R(3,4);return{key:'o'+a+b+n,t:'pick',cols:2,say:'哪一個的形狀，和別人不一樣？',opts:shuf([b,...rep(a,n-1)]).map((k,i)=>({h:body(k,k===b?c:COL[i%5]),ok:k===b})),tip:'不要看顏色，看看它的樣子。',tip2:'有的圓圓的，有的方方的。哪一個跟大家不一樣？',why:`這個是${B[b][0]}，其他都是${B[a][0]}`}};
+const mate=()=>{const ks=pickN(Object.keys(B),3),a=ks[0],[c,...d]=shuf(COL);return{key:'m'+ks,t:'pick',cols:3,stage:`<div style="width:110px;margin:auto">${body(a,c)}</div>`,say:'哪一個和上面的形狀一樣？',opts:shuf(ks).map((k,i)=>({h:body(k,d[i]),ok:k===a})),tip:'顏色不一樣沒關係，看看樣子。',tip2:'上面的那個，圓圓的還是方方的？',why:`都是${B[a][0]}的形狀`}};
+const rot=k=>k==='cir'?0:k==='sq'?one([0,15,30]):one([0,20,90,180,340]);
+const find=()=>{const k=one(Object.keys(SH)),o=Object.keys(SH).filter(x=>x!==k&&!(k==='rect'&&x==='sq'));return{key:'f'+k+R(0,3),t:'pick',cols:o.length>2?2:3,say:`哪一個是${SH[k][0]}？`,opts:shuf([k,...o]).map(x=>({h:shape(x,one(COL),rot(x)),ok:x===k})),tip:k==='cir'?'圓形沒有尖尖的角。':'找找看，尖尖的角有幾個？',tip2:{tri:'三角形有3個尖尖的角。',sq:'正方形有4個角，每一邊都一樣長。',rect:'長方形有4個角，兩邊比較長，兩邊比較短。',cir:'圓形圓滾滾的，一個角都沒有。'}[k],why:`這是${SH[k][0]}`}};
+const mark=()=>{const k=one(['tri','cir','sq']),n=R(2,4),o=Object.keys(SH).filter(x=>x!==k),c=shuf([...rep(k,n),...Array.from({length:8-n},()=>one(o))]);return{key:'k'+k+n,t:'mark',grid:4,cells:c.map(x=>shape(x,one(COL),rot(x),one([.75,1]))),need:c.map((x,i)=>x===k?i:-1).filter(i=>i>=0),say:`把${SH[k][0]}全部點起來。`,tip:'一個一個看，有沒有漏掉，或是點錯的？',tip2:k==='cir'?'圓形沒有角。大的小的都要點。':k==='tri'?'有3個角的才是。轉來轉去，還是三角形。':'4個角，每一邊都一樣長的才是。',why:`一共有${n}個${SH[k][0]}`}};
+const corner=()=>{const k=one(['tri','sq','rect','cir']),n={tri:3,sq:4,rect:4,cir:0}[k];return{key:'c'+k,t:'pick',stage:`<div style="width:150px;margin:auto">${shape(k,one(COL),k==='cir'?0:one([0,20,340]))}</div>`,say:`${SH[k][0]}有幾個尖尖的角？`,opts:[0,2,3,4].map(x=>({h:''+x,ok:x===n})),tip:'用手指點一點，尖尖的地方。',tip2:'如果一個尖尖的角都沒有，就是0。',why:n?`${SH[k][0]}有${n}個角`:'圓形沒有角，是0個'}};
+/* 圖形拼成的圖：[圖形, svg] */
+const FIG=()=>one([
+ (w=R(1,3))=>['房子',[['tri','<path d="M100 8L186 78H14z" fill="#d23c2b"/>'],['sq','<path d="M40 78h120v112H40z" fill="#ffcb3d"/>'],...rng(1,w).map(i=>['cir',`<circle cx="${62+(i-1)*38}" cy="108" r="14" fill="#2f86c9"/>`]),['rect','<path d="M82 136h36v54H82z" fill="#7b3f17"/>']]],
+ ()=>['機器人',[['tri','<path d="M100 2l26 30H74z" fill="#ffcb3d"/>'],['sq','<path d="M68 32h64v58H68z" fill="#79b8de"/>'],['cir','<circle cx="86" cy="56" r="9" fill="#17302f"/>'],['cir','<circle cx="114" cy="56" r="9" fill="#17302f"/>'],['rect','<path d="M56 92h88v62H56z" fill="#d23c2b"/>'],['rect','<path d="M30 94h20v52H30z" fill="#4c9a3f"/>'],['rect','<path d="M150 94h20v52h-20z" fill="#4c9a3f"/>'],['rect','<path d="M66 156h24v38H66z" fill="#2f86c9"/>'],['rect','<path d="M110 156h24v38h-24z" fill="#2f86c9"/>']]],
+ (w=R(2,4))=>['火車',[['rect','<path d="M20 84h110v64H20z" fill="#d23c2b"/>'],['sq','<path d="M132 52h56v96h-56z" fill="none"/><path d="M130 88h60v60h-60z" fill="#2f86c9"/>'],['tri','<path d="M52 40l24 42H28z" fill="#ffcb3d"/>'],...rng(1,w).map(i=>['cir',`<circle cx="${20+i*Math.floor(170/(w+1))}" cy="166" r="17" fill="#17302f"/>`])]],
+ (w=R(2,4))=>['火箭',[['tri','<path d="M100 4l34 48H66z" fill="#d23c2b"/>'],['rect','<path d="M66 54h68v110H66z" fill="#e9eff1" stroke="#93a0a7" stroke-width="2"/>'],...rng(1,w).map(i=>['cir',`<circle cx="100" cy="${46+i*27}" r="11" fill="#2f86c9"/>`]),['tri','<path d="M62 118v46H22z" fill="#ffcb3d"/>'],['tri','<path d="M138 118v46h40z" fill="#ffcb3d"/>']]]])();
+const pics=()=>{const[nm,f]=FIG(),ks=[...new Set(f.map(x=>x[0]))].filter(k=>k!=='sq'||f.filter(x=>x[0]==='sq').length),k=one(ks.filter(k=>k!=='rect'||!f.some(x=>x[0]==='sq')||nm==='機器人')),n=f.filter(x=>x[0]===k).length;return{key:'p'+nm+k+n,t:'pick',stage:`<svg class="fig" viewBox="0 0 200 200" role="img" aria-label="${nm}">${f.map(x=>x[1]).join('')}</svg>`,say:`這是${nm}。裡面有幾個${SH[k][0]}？`,opts:around(n,[n+1,n+2],0),tip:'大的小的都要數。',tip2:`先找到一個${SH[k][0]}，再找下一個，慢慢數。`,why:`有${n}個${SH[k][0]}`}};
+const patt=()=>{const ks=pickN(Object.keys(SH).filter(k=>k!=='sq'),3),c=pickN(COL,3),u=one([[0,1],[0,1,2],[0,0,1],[0,1,1]]),n=u.length*2+R(0,u.length-1),a=u[n%u.length],sh=i=>shape(ks[i],c[i]);return{key:'t'+ks+u+n,t:'pick',cols:3,stage:`<div class="pat" style="flex-wrap:wrap">${rng(0,n-1).map(i=>sh(u[i%u.length])).join('')}<span>?</span></div>`,say:'圖形在排隊。下一個是什麼？',opts:shuf([0,1,2]).map(i=>({h:sh(i),ok:i===a})),tip:'從頭開始，指著一個一個唸出來。',tip2:'它們會一直重複。看看前面，是怎麼排的？',why:`下一個是${SH[ks[a]][0]}`}};
+unit('g1a-7',[
+ {id:'g1a-7-1',n:'分分看',pic:body('ball','#d23c2b').replace('face','ob')+body('cube','#2f86c9').replace('face','ob'),make:()=>mixq([roll,odd,mate,odd,mate])},
+ {id:'g1a-7-2',n:'三角形、正方形、長方形、圓形',pic:UPIC['g1a-7'],make:()=>mixq([find,mark,corner,mark,find])},
+ {id:'g1a-7-3',n:'圖形遊戲',pic:'<b>▲●▲</b>',make:()=>mixq([pics,patt])}
+],'pirate bear frog koala fox');
+}
+</script>
+<script>
+/* 一上 第八單元 減一減與加減應用 */
+{
+const pr=()=>{const a=R(3,10);return[a,R(1,a-1)]},ad=()=>{const a=R(1,7);return[a,R(1,9-a)]};
+const pic=()=>{const[a,b]=pr();return subq(a,b,crossed(one(TK),a,b),{tip2:'有叉叉的是拿走的。數一數沒有叉叉的。'})};
+const df=()=>{const a=R(4,9),b=R(1,a-1);return storyDiff(a,b,1)};
+unit('g1a-8',[
+ {id:'g1a-8-1',n:'10 以內的減法',pic:crossed('apple',3,1).replace('objs','pic'),make:()=>mixq([pic,()=>storySub(...pr(),1),pic])},
+ {id:'g1a-8-2',n:'減法心算',pic:'<b>5−2</b>',make:()=>mixq([()=>subq(...pr())])},
+ {id:'g1a-8-3',n:'加法和減法的應用',pic:'<b>+ −</b>',make:()=>mixq([()=>whichEq(...pr(),R(0,1)),()=>storyAdd(...ad(),1),df,()=>storySub(...pr(),1),()=>whichEq(...pr(),R(0,1))])}
+],'magic rabbit pig dog owl');
+}
+</script>
+<script>
+/* 一上 第九單元 讀鐘錶 */
+{
+const P=(s,l)=>svg(s,l,'face'),pot='<path d="M26 62h48l-7 32H33z" fill="#c9691c"/><path d="M22 56h56v10H22z" fill="#a5521a"/>';
+const SEQ=[
+ ['小花長大了',P(pot+'<ellipse cx="50" cy="50" rx="8" ry="6" fill="#7b3f17"/>','種子'),P(pot+'<path d="M50 56V38M50 44q-14 0-14-12 14 0 14 12M50 40q14 0 14-12-14 0-14 12" fill="#5bb04a" stroke="#418a34" stroke-width="3"/>','小芽'),P(pot+'<path d="M50 56V26M50 48q-14 0-16-12 16 0 16 12" fill="#5bb04a" stroke="#418a34" stroke-width="4"/><g fill="#e94f64"><circle cx="50" cy="10" r="8"/><circle cx="38" cy="19" r="8"/><circle cx="62" cy="19" r="8"/><circle cx="43" cy="31" r="8"/><circle cx="57" cy="31" r="8"/></g><circle cx="50" cy="21" r="7" fill="#ffcb3d"/>','開花')],
+ ['小雞出生了',P('<path d="M50 10q32 24 32 50 0 30-32 30T18 60q0-26 32-50z" fill="#fff2df" stroke="#d9bd8f" stroke-width="3"/>','蛋'),P('<path d="M50 10q32 24 32 50 0 30-32 30T18 60q0-26 32-50z" fill="#fff2df" stroke="#d9bd8f" stroke-width="3"/><path d="M20 52l12 8 10-12 12 12 10-10 16 8" fill="none" stroke="#7b3f17" stroke-width="4"/>','裂開的蛋'),P(ITEM[19][1],'小雞')],
+ ['蠟燭燒完了',...[[14,'長'],[42,'中'],[70,'短']].map(([y,l])=>P(`<path d="M38 ${y+12}h24V88H38z" fill="#d23c2b"/><path d="M54 ${y+12}h8V88h-8z" fill="#a52b1d"/><path d="M50 ${y-10}q10 12 0 18-10-6 0-18z" fill="#ff9d2e"/><path d="M22 86h56v8H22z" fill="#93a0a7"/>`,l+'蠟燭'))],
+ ['蘋果吃完了',P(ITEM[8][1],'蘋果'),P(ITEM[8][1]+'<circle cx="92" cy="52" r="24" fill="var(--soft)"/><circle cx="78" cy="34" r="9" fill="var(--soft)"/>','咬一口的蘋果'),P('<path d="M36 26q14 8 28 0-10 32 2 62-16 8-32 0 12-30 2-62z" fill="#fff2df" stroke="#d9bd8f" stroke-width="2"/><path d="M34 22q16 10 32 0l-3 10q-13 6-26 0zM34 86q16 8 32 0l2 6q-18 8-36 0z" fill="#d23c2b"/><path d="M50 26q0-12 6-20" stroke="#7b3f17" stroke-width="5" fill="none"/><ellipse cx="50" cy="56" rx="3" ry="6" fill="#7b3f17"/>','蘋果核')],
+ ['雪人融化了',P('<circle cx="50" cy="68" r="26" fill="#fff" stroke="#b9d3dc" stroke-width="2"/><circle cx="50" cy="32" r="18" fill="#fff" stroke="#b9d3dc" stroke-width="2"/><circle cx="44" cy="29" r="3"/><circle cx="56" cy="29" r="3"/><path d="M50 34l14 4-14 3z" fill="#ff9d2e"/>','雪人'),P('<path d="M22 90q0-34 28-34t28 34z" fill="#fff" stroke="#b9d3dc" stroke-width="2"/><circle cx="50" cy="52" r="15" fill="#fff" stroke="#b9d3dc" stroke-width="2"/><circle cx="45" cy="50" r="3"/><circle cx="55" cy="50" r="3"/><path d="M50 54l12 4-12 3z" fill="#ff9d2e"/>','變小的雪人'),P('<ellipse cx="50" cy="82" rx="42" ry="11" fill="#8fd3e8"/><path d="M42 78l14 3-14 4z" fill="#ff9d2e"/>','一灘水')]];
+const seqq=()=>{const s=one(SEQ);return{key:s[0],t:'order',cols:3,say:`${s[0]}。先發生的先點，照順序點出來。`,opts:shuf([1,2,3]).map(i=>({h:s[i],r:i-1})),tip:'想想看，最一開始是什麼樣子？',tip2:'剩下的圖裡面，哪一個會先發生？',why:`${s[0]}，順序排對了`}};
+const LONG=[['睡一整個晚上','<path d="M0 0h100v100H0z" fill="#26384a"/><path d="M62 18a34 34 0 1 0 22 46 28 28 0 0 1-22-46z" fill="#ffcb3d"/><circle cx="24" cy="22" r="3" fill="#fff"/><circle cx="82" cy="26" r="3" fill="#fff"/>'],['小樹長成大樹','<path d="M44 50h12v44H44z" fill="#7b3f17"/><circle cx="50" cy="36" r="30" fill="#4c9a3f"/><path d="M62 10a30 30 0 0 1-6 56q22-20 6-56z" fill="#39782f"/>'],['在學校上一天的課','<path d="M10 44h80v48H10z" fill="#ffcb3d"/><path d="M4 44L50 14l46 30z" fill="#d23c2b"/><path d="M42 62h16v30H42z" fill="#7b3f17"/><path d="M18 54h16v14H18zM66 54h16v14H66z" fill="#bfe9f2"/>']],
+SHORT=[['洗洗手','<path d="M50 8q28 38 28 56a28 28 0 0 1-56 0Q22 46 50 8z" fill="#4eb3cc"/><path d="M36 62q0 14 12 18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'],['打開雨傘',ITEM[11][1]],['吹熄蛋糕的蠟燭',ITEM[13][1]],['拍一下皮球',ITEM[3][1]]];
+const longq=()=>{const a=one(LONG),b=one(SHORT),m=R(0,1),t=m?a:b;return{key:'l'+a[0]+b[0]+m,t:'pick',cols:1,say:`${pickN([a[0],b[0]],2).join('，還是')}？哪一件事花的時間比較${m?'久':'短'}？`,opts:shuf([a,b]).map(x=>({h:`<div style="width:90px">${P(x[1],x[0])}</div>`,ok:x===t,v:x[0]})),tip:'想想看，做這件事的時候，要等多久？',tip2:'哪一件事，一下子就做好了？',why:`${t[0]}，花的時間比較${m?'久':'短'}`}};
+const nm=t=>`${Math.floor(((t%24)||24)/2)||12}點${t%2?'半':''}`,T=half=>half?R(1,11)*2+1:R(1,12)*2;
+const read=half=>()=>{const t=T(half),h=Math.floor(t/2),o=half?[t+2,t-2,t-1]:[t+2,t-2,t+4],opt=[t,...o.map(x=>((x-1+24)%24)+1)];return{key:'r'+t,t:'pick',stage:`<div class="big">${clock(t)}</div>`,say:'現在是幾點？',opts:shuf([...new Set(opt.map(nm))]).map(x=>({h:x,ok:x===nm(t),v:x})).slice(0),tip:'先看紅色短短的針，指到哪裡？',tip2:half?'藍色長針指到6，就是半。紅色短針，剛走過哪個數字？':'藍色長針指到12，就是幾點整。紅色短針指到幾，就是幾點。',why:half?`短針走過${h}，長針指到6，是${nm(t)}`:`短針指到${h}，長針指到12，是${nm(t)}`}};
+const pickc=half=>()=>{const t=T(half),o=pickN([t+2,t-2,t+(half?-1:1),t+6].map(x=>((x+24)%24)).filter(x=>x!==t%24),3);return{key:'p'+t,t:'pick',say:`哪一個時鐘是${nm(t)}？`,opts:shuf([t%24,...o]).map(x=>({h:clock(x),ok:x===t%24})),tip:'紅色短針告訴我們幾點。',tip2:half?'幾點半的時候，藍色長針會指到6。':'幾點整的時候，藍色長針會指到12。',why:half?`${nm(t)}，短針在兩個數字中間，長針指到6`:`${nm(t)}，短針指到${Math.floor(t/2)}，長針指到12`}};
+const dial=half=>()=>{const t=T(half)%24||2;return{key:'d'+t,t:'dial',half,want:t,say:`請把時鐘轉到${nm(t)}。`,tip:'看看紅色短針，到了沒有？',tip2:half?'短針要剛走過那個數字，長針要指到6。':'短針要指到那個數字，長針要指到12。',why:`這就是${nm(t)}`}};
+unit('g1a-9',[
+ {id:'g1a-9-1',n:'先後和時間長短',pic:SEQ[1][1].replace('face','ob')+ic('go')+SEQ[1][3].replace('face','ob'),make:()=>mixq([seqq,longq])},
+ {id:'g1a-9-2',n:'幾點鐘',pic:`<div style="width:78px">${clock(6)}</div>`,make:()=>mixq([read(0),pickc(0),dial(0)])},
+ {id:'g1a-9-3',n:'幾點半',pic:`<div style="width:78px">${clock(7)}</div>`,make:()=>mixq([read(1),pickc(1),dial(1)])}
+],'party panda frog koala lion');
+}
+</script>
+<script>
+/* 一下 第一單元 數到 100 */
+{
+const grp=()=>{const s=one([5,10]),k=s===10?R(2,6):R(2,6),n=k*s;return{key:'gr'+s+k,t:'pick',stage:`<div class="frames" style="grid-template-columns:1fr 1fr">${rep(`<div class="frame">${rep(`<span>${DOT}</span>`,s).join('')}</div>`,k).join('')}</div>`,say:`每一盒都有${s}個圓片。一共有幾個？`,opts:around(n,[n-s,n+s,k],1),tip:`${s}個${s}個一數，就會比較快。`,tip2:`指著一盒，數${s}。再指下一盒，接著數下去。`,why:`${rng(1,k).map(i=>i*s).join('、')}，一共${n}個`}};
+const place=()=>{const t=R(1,9),o=one(rng(0,9).filter(x=>x!==t)),n=t*10+o,q=R(0,1),a=q?t:o;return{key:'pl'+n+q,t:'pick',stage:`<div class="bignum">${n}</div>`,say:`${n}的${q?'十位':'個位'}數字是多少？`,opts:around(a,[q?o:t]),tip:'左邊的是十位，右邊的是個位。',tip2:q?'十位在左邊，告訴我們有幾個十。':'個位在右邊，告訴我們有幾個一。',why:`${n}的${q?'十位':'個位'}是${a}`}};
+const comp=()=>{const t=R(1,9),o=R(1,9),n=t*10+o;return{key:'cp'+n,t:'pick',say:`${t}個十，和${o}個一，合起來是多少？`,stage:`<div class="tens"><b style="font-size:40px">${t}</b>${block(10)}<b style="font-size:40px;margin-left:24px">${o}</b>${block(1)}</div>`,opts:around(n,[o*10+t,t+o,n+10].filter(x=>x!==n),1),tip:'先想，幾個十是多少？',tip2:'十放在左邊，一放在右邊。',why:`${t}個十，${o}個一，是${n}`}};
+unit('g1b-1',[
+ {id:'g1b-1-1',n:'100 以內的數',pic:'<b>98 99</b>',make:()=>mixq([()=>blockq(31,99),()=>gapq(30,100),()=>nextq(30,100),()=>bigq(20,100),()=>blockq(31,99)])},
+ {id:'g1b-1-2',n:'5 個、10 個一數',pic:'<b>5 10</b>',make:()=>mixq([()=>gapq(5,50,5),grp,()=>gapq(10,100,10),grp,()=>gapq(5,100,5)])},
+ {id:'g1b-1-3',n:'個位和十位',pic:block(10)+block(1),make:()=>mixq([place,comp,()=>buildq(21,69),place,comp])}
+],'fire bear rabbit penguin tiger');
+}
+</script>
+<script>
+/* 一下 第二單元 18 以內的加法 */
+{
+const pr=()=>{const a=R(3,9);return[a,R(Math.max(2,11-a),9)]};
+const box=()=>{const p=pr(),a=Math.max(...p),b=Math.min(...p);return addq(a,b,`<div class="frames"><div class="frame">${rng(0,9).map(i=>`<span>${i<a?DOT:''}</span>`).join('')}</div><div class="frame">${rng(0,9).map(i=>`<span>${i<b?DOTB:''}</span>`).join('')}</div></div>`,{tip:'紅色的盒子還空幾格？先搬藍色的來填滿。',tip2:`填滿一盒就是10。再看藍色的還剩幾個。`,why:`${a}加${10-a}是10，再加${b-10+a}，${a} + ${b} = ${a+b}`})};
+const ten=()=>{const n=R(1,8);return addq(10,n,tenbox(10)+'<div style="height:10px"></div>'+tenbox(n),{tip:'滿滿的一盒是10，再接著數。',tip2:`從10開始，往上數${n}下。`})};
+unit('g1b-2',[
+ {id:'g1b-2-1',n:'湊成 10 再加',pic:'<b>9+5</b>',make:()=>mixq([box,box,ten,()=>storyAdd(...pr(),1)])},
+ {id:'g1b-2-2',n:'加法心算',pic:'<b>8+7</b>',make:()=>mixq([()=>addq(...pr()),()=>sumCards(R(11,17),3),()=>storyAdd(...pr()),()=>addq(...pr())])}
+],'cool dog mouse lion');
+}
+</script>
+<script>
+/* 一下 第三單元 長度 */
+{
+const O=[['鉛筆',pencil],['緞帶',ribbon]],SQ=n=>STRIP(34,rng(0,n-1).map(i=>`<path d="M${i*30+1} 3h28v28h-28z" fill="#ffcb3d" stroke="#8a5f00" stroke-width="2"/>`).join(''),'方塊');
+const icon=(f,c)=>f(140,c,80);
+/* 繩子當中間人 */
+const rope=()=>{const[x,y]=shuf(O),c=pickN(CO,2),r=R(120,190),d=one([-60,-45,45,60]),big=R(0,1),t=(d>0)===!!big?1:0,line=(x0)=>`<path d="M${x0+3} 60h${r-6}" stroke="#7b4a9c" stroke-width="8" stroke-linecap="round"/>`,row=(w,f,c,x0)=>`<svg class="strip" viewBox="0 0 300 74" role="img" aria-label="繩子和東西比長度"><svg x="0" y="0" width="300" height="44" viewBox="0 0 300 44">${f(w,c,x0).replace(/<\/?svg[^>]*>/g,'')}</svg>${line(x0)}</svg>`;
+ return{key:'r'+x[0]+(d>0)+big,t:'pick',cols:1,stage:`<div class="plate" style="margin-bottom:8px">${row(r,x[1],c[0],4)}</div><div class="plate">${row(r+d,y[1],c[1],40)}</div>`,say:`紫色的繩子是同一條。繩子和${x[0]}一樣長。${x[0]}和${y[0]}，哪一個比較${big?'長':'短'}？`,opts:[[x,c[0]],[y,c[1]]].map(([o,k],i)=>({h:icon(o[1],k),ok:i===t,v:o[0]})),tip:`看看下面，${y[0]}和繩子，誰比較長？`,tip2:`繩子和${x[0]}一樣長。所以跟繩子比，就等於跟${x[0]}比。`,why:`${y[0]}比繩子${d>0?'長':'短'}，所以${[x,y][t][0]}比較${big?'長':'短'}`}};
+const units=()=>{const n=R(3,9),[nm,f]=one(O),c=one(CO);return{key:'u'+n,t:'pick',stage:`<div class="plate">${f(n*30,c,0)}${SQ(n)}</div>`,say:`${nm}和幾個方塊一樣長？`,opts:around(n,[n+1,n-1],1),tip:'從最左邊開始，一個一個數方塊。',tip2:'方塊要從頭排到尾，數一數有幾個。',why:`${nm}和${n}個方塊一樣長`}};
+const lay=()=>{const n=R(3,9),[nm,f]=one(O);return{key:'y'+n,t:'put',k:'cube',n,ruler:f(n*30,one(CO),0).replace('class="strip"','class="strip" style="width:calc(100% - 12px);margin:0 6px"'),say:`請在${nm}下面排方塊，排到一樣長。`,tip2:'看看右邊，方塊有沒有剛好和它對齊？',why:`${nm}和${n}個方塊一樣長`}};
+const comp=(diff)=>()=>{const a=R(3,8),b=one(rng(2,9).filter(x=>x!==a&&Math.abs(x-a)<4)),c=pickN(CO,2),big=R(0,1),t=big?Math.max(a,b):Math.min(a,b),row=(n,k)=>`${pencil(n*30,k,0)}${SQ(n)}`,d=Math.abs(a-b);
+ return diff?{key:'d'+a+b,t:'pick',stage:`<div class="plate" style="margin-bottom:8px">${row(a,c[0])}</div><div class="plate">${row(b,c[1])}</div>`,say:'兩枝鉛筆，相差幾個方塊長？',opts:around(d,[a,b],1),tip:'看看長的那一枝，多出來的地方。',tip2:'多出來的方塊，一個一個數。',why:`${Math.max(a,b)}個方塊，比${Math.min(a,b)}個方塊，多${d}個`}
+ :{key:'c'+a+b+big,t:'pick',cols:2,say:`紅鉛筆和${a}個方塊一樣長，藍鉛筆和${b}個方塊一樣長。哪一枝比較${big?'長':'短'}？`,opts:[[a,CO[0],'紅鉛筆'],[b,CO[2],'藍鉛筆']].map(([n,k,v])=>({h:`<span style="width:100%">${icon(pencil,k)}<b>${n}</b></span>`,ok:n===t,v:`${v}，${n}個方塊`})),tip:'方塊都一樣大。看看誰用的方塊比較多？',tip2:'用的方塊越多，就越長。',why:`${t}個方塊的比較${big?'長':'短'}`}};
+unit('g1b-3',[
+ {id:'g1b-3-1',n:'用繩子幫忙比',pic:`<svg viewBox="0 0 100 40" width="90"><path d="M6 12h88" stroke="#d23c2b" stroke-width="10"/><path d="M6 30h88" stroke="#7b4a9c" stroke-width="6" stroke-linecap="round"/></svg>`,make:()=>mixq([rope])},
+ {id:'g1b-3-2',n:'用方塊量一量',pic:`<div style="width:120px">${pencil(120,CO[0],0).replace('0 0 300 44','0 0 124 44')}${SQ(4).replace('0 0 300 34','0 0 124 34')}</div>`,make:()=>mixq([units,lay])},
+ {id:'g1b-3-3',n:'比一比，差多少',pic:UPIC['g1b-3'],make:()=>mixq([comp(0),comp(1)])}
+],'music rabbit pig cow fox');
+}
+</script>
+<script>
+/* 一下 第四單元 18 以內的減法 */
+{
+const pr=()=>{const b=R(3,9);return[R(11,Math.min(18,b+9)),b]},ad=()=>{const a=R(3,9);return[a,R(Math.max(2,11-a),9)]};
+const box=()=>{const[a,b]=pr();return subq(a,b,tenbox(a),{tip:'先從滿滿的那一盒拿走，再把剩下的合起來。',tip2:`從10裡面拿走${b}，剩下的，再和另一盒的${a-10}合起來。`,why:`10減${b}是${10-b}，再加${a-10}，${a} − ${b} = ${a-b}`})};
+const ten=()=>{const a=R(11,18);return subq(a,a-10,tenbox(a),{key:'t'+a,tip:'把沒滿的那一盒拿走，還剩什麼？',tip2:'滿滿的一盒是多少？'})};
+unit('g1b-4',[
+ {id:'g1b-4-1',n:'從 10 拿走再合起來',pic:'<b>13−6</b>',make:()=>mixq([box,box,ten,()=>storySub(...pr(),1)])},
+ {id:'g1b-4-2',n:'減法心算',pic:'<b>15−8</b>',make:()=>mixq([()=>subq(...pr()),()=>storySub(...pr()),()=>subq(...pr())])},
+ {id:'g1b-4-3',n:'用加法還是減法',pic:'<b>+ −</b>',make:()=>mixq([()=>whichEq(...pr(),0),()=>whichEq(...ad(),1),()=>storyDiff(...pr(),0),()=>storyAdd(...ad()),()=>storySub(...pr())])}
+],'king bear dog mouse owl');
+}
+</script>
+<script>
+/* 一下 第五單元 圖形和形體 */
+{
+const Q=30,D=11;
+/* 積木堆：每一柱的高度，斜著看，沒有藏起來的積木 */
+const pile=h=>{const m=Math.max(...h),w=h.length*Q+D+4,H=m*Q+D+4;let s='';h.forEach((n,i)=>{for(let j=0;j<n;j++){const x=2+i*Q,y=H-2-(j+1)*Q,c=['#ffcb3d','#79b8de','#f29a86','#8fce7f'][(i+j)%4];s+=`<g stroke="#17302f" stroke-width="1.300" stroke-linejoin="round"><path d="M${x} ${y}l${D} ${-D}h${Q}l${-D} ${D}z" fill="${c}"/><path d="M${x+Q} ${y}l${D} ${-D}v${Q}l${-D} ${D}z" fill="${c}"/><path d="M${x+Q} ${y}l${D} ${-D}v${Q}l${-D} ${D}z" fill="#0004"/><path d="M${x} ${y}h${Q}v${Q}h${-Q}z" fill="${c}"/></g>`}});return`<svg viewBox="0 0 ${w} ${H}" style="display:block;margin:auto;height:${m*32+12}px;max-width:100%" role="img" aria-label="積木堆">${s}</svg>`};
+const hs=n=>{const c=R(Math.max(2,Math.ceil(n/4)),Math.min(4,n)),h=rep(1,c);let k=n-c;while(k>0){const i=R(0,c-1);if(h[i]<4){h[i]++;k--}}return h};
+const count=()=>{const n=R(3,9),h=hs(n);return{key:'c'+h,t:'pick',stage:pile(h),say:'這裡有幾塊積木？',opts:around(n,[n+1,n-1],1),tip:'一排一排數，才不會漏掉。',tip2:'先數最左邊那一疊，再數旁邊那一疊。',why:`${h.join('、')}，合起來一共${n}塊`}};
+const which=()=>{const n=R(3,8),o=pickN([n-1,n+1,n+2].filter(x=>x>1),2);return{key:'w'+n,t:'pick',cols:1,say:`哪一堆用了${n}塊積木？`,opts:shuf([n,...o]).map(x=>({h:pile(hs(x)),ok:x===n,tip:x<n?'這堆不夠，再找找看。':'這堆太多了，再找找看。'})),tip2:'一疊一疊慢慢數。',why:`這一堆是${n}塊`}};
+const SOL={can:['罐子','cir','<path d="M22 22v58q28 16 56 0V22z" fill="#2f86c9"/><ellipse cx="50" cy="22" rx="28" ry="11" fill="#bfe9f2"/>'],box:['長盒子','rect','<path d="M4 40h66v38H4z" fill="#d23c2b"/><path d="M4 40l22-18h70L70 40z" fill="#ec8478"/><path d="M70 40l26-18v38L70 78z" fill="#8f2116"/>'],cube:['方方的積木','sq','<path d="M14 36h50v50H14z" fill="#ffcb3d"/><path d="M14 36l20-20h50L64 36z" fill="#ffe7a1"/><path d="M64 36l20-20v50L64 86z" fill="#b98600"/>'],wedge:['三角積木','tri','<path d="M34 26L64 84H4z" fill="#4c9a3f"/><path d="M34 26l32-14 30 58-32 14z" fill="#39782f"/>']};
+const stamp=()=>{const k=one(Object.keys(SOL)),a=SOL[k][1],o=['tri','cir',...(a==='rect'?[]:['rect']),...(a==='sq'?[]:a==='rect'?[]:[])].filter(x=>x!==a),c=one(COL);return{key:'s'+k+c,t:'pick',cols:Math.min(3,o.length+1),stage:`<div style="width:130px;margin:auto">${svg(SOL[k][2],SOL[k][0],'face')}</div>`,say:`把${SOL[k][0]}的${k==='can'?'上面':'前面'}沾顏料，蓋在紙上，會印出什麼形狀？`,opts:shuf([a,...o]).map(x=>({h:shape(x,c),ok:x===a})),tip:k==='can'?'看看罐子上面，是什麼形狀？':'看看它前面那一面，是什麼形狀？',tip2:'用手指沿著那一面的邊邊，畫一圈看看。',why:`${SOL[k][0]}會印出${SH[a][0]}`}};
+const G=(s,l)=>svg(s,l,'face'),MIX=[
+ ['2個三角形',G('<path d="M12 22v56h40z" fill="#d23c2b"/><path d="M88 78V22H48z" fill="#2f86c9"/>','兩個三角形'),'sq','正方形',G('<path d="M16 16v68h68z" fill="#d23c2b"/><path d="M16 16h68v68z" fill="#2f86c9"/>','正方形')],
+ ['2個正方形',G('<path d="M6 32h36v36H6z" fill="#ffcb3d"/><path d="M58 32h36v36H58z" fill="#4c9a3f"/>','兩個正方形'),'rect','長方形',G('<path d="M6 28h44v44H6z" fill="#ffcb3d"/><path d="M50 28h44v44H50z" fill="#4c9a3f"/>','長方形')],
+ ['2個半圓',G('<path d="M42 12a38 38 0 0 0 0 76z" fill="#d23c2b"/><path d="M58 12a38 38 0 0 1 0 76z" fill="#ffcb3d"/>','兩個半圓'),'cir','圓形',G('<path d="M50 12a38 38 0 0 0 0 76z" fill="#d23c2b"/><path d="M50 12a38 38 0 0 1 0 76z" fill="#ffcb3d"/>','圓形')]];
+const make=()=>{const m=one(MIX),rev=R(0,1);return rev?{key:'v'+m[2],t:'pick',cols:3,stage:`<div style="width:130px;margin:auto">${shape(m[2],one(COL))}</div>`,say:`用哪一組，可以拼成這個${m[3]}？`,opts:shuf(MIX).map(x=>({h:x[1],ok:x===m,v:x[0]})),tip:'想像把兩塊靠在一起。',tip2:'一組一組想，合起來會變成什麼？',why:`${m[0]}，可以拼成${m[3]}`}
+ :{key:'m'+m[2],t:'pick',cols:3,stage:`<div style="width:150px;margin:auto">${m[1]}</div>`,say:`把這${m[0]}靠在一起，可以拼成什麼？`,opts:shuf(MIX).map(x=>({h:x[4],ok:x===m,v:x[3]})),tip:'想像把兩塊推在一起。',tip2:'看看它們的邊，要怎麼靠才會一樣長？',why:`${m[0]}，可以拼成${m[3]}`}};
+const tri=()=>{const n=R(3,8),s=50;return{key:'t'+n,t:'pick',stage:`<svg class="fig" viewBox="0 0 ${(n+1)*s/2+4} 50" role="img" aria-label="三角形排成一排">${rng(0,n-1).map(i=>`<path d="${i%2?`M${2+i*s/2} 4h${s}l${-s/2} 42z`:`M${2+i*s/2} 46h${s}l${-s/2} -42z`}" fill="${COL[i%5]}" stroke="#fff" stroke-width="2"/>`).join('')}</svg>`,say:'這一排用了幾個三角形？',opts:around(n,[n+1,n-1],1),tip:'正的和倒過來的，都是三角形。',tip2:'從左邊開始，一個一個指著數。',why:`用了${n}個三角形`}};
+const grid=()=>{const r=R(2,3),c=R(2,4),n=r*c;return{key:'g'+r+c,t:'pick',stage:`<svg class="fig" viewBox="0 0 ${c*40+4} ${r*40+4}" style="width:${c*52}px" role="img" aria-label="正方形排在一起">${rng(0,n-1).map(i=>`<path d="M${2+i%c*40} ${2+Math.floor(i/c)*40}h40v40h-40z" fill="${COL[(i%c+Math.floor(i/c))%5]}" stroke="#fff" stroke-width="2"/>`).join('')}</svg>`,say:'這個圖用了幾個小正方形？',opts:around(n,[r+c,n-1,n+1],1),tip:'一排一排數，不要漏掉。',tip2:'先數最上面那一排，再接著數下一排。',why:`一排有${c}個，有${r}排，一共${n}個`}};
+unit('g1b-5',[
+ {id:'g1b-5-1',n:'印出什麼圖形',pic:svg(SOL.can[2],'罐子','ob')+ic('go')+shape('cir','#2f86c9').replace('face','ob'),make:()=>mixq([stamp])},
+ {id:'g1b-5-2',n:'排圖形',pic:MIX[0][4].replace('face','ob big'),make:()=>mixq([make,tri,grid])},
+ {id:'g1b-5-3',n:'堆積木',pic:UPIC['g1b-5'],make:()=>mixq([count,which])}
+],'snow bear penguin panda fox');
+}
+</script>
+<script>
+/* 一下 第六單元 幾月幾日 */
+{
+const W='日一二三四五六',Y=2027,days=m=>new Date(Y,m,0).getDate(),dow=(m,d)=>new Date(Y,m-1,d).getDay(),head='<div class="week">'+[...W].map(x=>`<span>${x}</span>`).join('')+'</div>';
+const cal=(m,mark)=>[...rep('',dow(m,1)),...rng(1,days(m)).map(d=>d===mark?`<em>${d}</em>`:''+d)],top=m=>`<div class="month">${m}月</div>`+head,at=(m,d)=>dow(m,1)+d-1;
+const show=(m,mark)=>top(m)+`<div class="cells" style="--n:7">${cal(m,mark).map(c=>c?`<button tabindex="-1" style="pointer-events:none">${c}</button>`:'<span></span>').join('')}</div>`;
+const page=(m,d)=>`<div class="day">${m}月<b>${d}</b>星期${W[dow(m,d)]}</div>`,md=(m,d)=>`${m}月${d}日`;
+const read=()=>{const m=R(1,12),d=R(1,28);const o=[...new Set([md(d<=12&&d!==m?d:m%12+1,d<=12&&d!==m?m:d),md(m,d+2)])];return{key:'r'+m+'/'+d,t:'pick',cols:1,stage:page(m,d),say:'這張日曆是幾月幾日？',opts:shuf([md(m,d),...o]).map(x=>({h:x,ok:x===md(m,d),v:x})),tip:'上面小小的數字是幾月，中間大大的數字是幾日。',tip2:'按喇叭聽聽看，再和日曆比一比。',why:`這天是${md(m,d)}，星期${W[dow(m,d)]}`}};
+const tmr=()=>{const m=R(1,12),d=R(2,days(m)-1),n=R(0,1);return{key:'t'+d+n,t:'pick',stage:page(m,d),say:`今天是${md(m,d)}。${n?'明天':'昨天'}是幾日？`,opts:around(n?d+1:d-1,[n?d-1:d+1,d],1),tip:n?'明天，就是再過1天。':'昨天，就是前1天。',tip2:n?'往後數1個數。':'往前退1個數。',why:`${n?'明天':'昨天'}是${n?d+1:d-1}日`}};
+const mon=()=>{const m=R(2,11),n=R(0,1);return{key:'n'+m+n,t:'pick',stage:`<div class="bignum">${m}月</div>`,say:`現在是${m}月。${n?'下個月':'上個月'}是幾月？`,opts:around(n?m+1:m-1,[n?m-1:m+1],1).map(o=>({...o,h:o.h+'月'})),tip:'月份也是照數字排隊的。',tip2:n?'下個月，往後數1個。':'上個月，往前退1個。',why:`${n?'下個月':'上個月'}是${n?m+1:m-1}月`}};
+const tap=()=>{const m=R(1,12),d=R(1,days(m));return{key:'p'+d,t:'mark',one:1,grid:7,pre:top(m),cells:cal(m),need:[at(m,d)],say:`在月曆上，找到${md(m,d)}，點點看。`,tip:'數字從左邊排到右邊，再換下一排。',tip2:`先想想，${d}在前面、中間，還是後面？`,why:`找到了，是${md(m,d)}`}};
+const last=()=>{const m=R(1,12),n=days(m);return{key:'l'+m,t:'pick',stage:show(m),say:`這個月，一共有幾天？`,opts:[28,29,30,31].map(x=>({h:''+x,ok:x===n})),tip:'看看月曆最後一個數字。',tip2:'最後一天是幾日，就有幾天。',why:`最後一天是${n}日，所以有${n}天`}};
+const wd=()=>{const m=R(1,12),d=R(1,days(m)),a=dow(m,d),o=pickN(rng(0,6).filter(x=>x!==a),2);return{key:'w'+m+'/'+d,t:'pick',cols:3,stage:show(m,d),say:`紅色圈起來的這一天，是星期幾？`,opts:shuf([a,...o]).map(x=>({h:`<span style="font-size:24px">星期${W[x]}</span>`,ok:x===a,v:'星期'+W[x]})),tip:'從這一天往上看，最上面寫什麼？',tip2:'最左邊是星期日，再來是星期一、星期二，往右邊一個一個數。',why:`${md(m,d)}是星期${W[a]}`}};
+const after=()=>{const m=R(1,12),k=one([2,3,4,7]),d=R(1,days(m)-k),b=R(0,1)&&d>k;return{key:'a'+d+k+b,t:'mark',one:1,grid:7,pre:top(m),cells:cal(m,d),need:[at(m,b?d-k:d+k)],say:`紅色圈起來的是今天。${b?`${k}天前`:`再過${k}天`}是哪一天？點點看。`,tip:`從今天的${b?'前':'後'}一天開始數，那是第1天。`,tip2:b?'往回走，走到最左邊，就接上一排的最右邊。':'往後走，走到最右邊，就接下一排的最左邊。',why:`${b?`${k}天前`:`再過${k}天`}是${b?d-k:d+k}日`}};
+const all=()=>{const m=R(1,12),w=one([0,6,3]),c=cal(m),need=c.map((x,i)=>x&&i%7===w?i:-1).filter(i=>i>=0);return{key:'z'+m+w,t:'mark',grid:7,pre:top(m),cells:c,need,say:`把這個月的星期${W[w]}，全部點起來。`,tip:'同一直排，都是同一個星期幾。',tip2:w===0?'星期日在最左邊那一直排。':w===6?'星期六在最右邊那一直排。':'星期三在正中間那一直排。',why:`這個月有${need.length}個星期${W[w]}`}};
+unit('g1b-6',[
+ {id:'g1b-6-1',n:'認識日曆',pic:UPIC['g1b-6'],make:()=>mixq([read,tmr,mon,read,tmr])},
+ {id:'g1b-6-2',n:'認識月曆',pic:'<b>日一二</b>',make:()=>mixq([tap,wd,last,tap,wd])},
+ {id:'g1b-6-3',n:'月曆的應用',pic:'<b>+3 天</b>',make:()=>mixq([after,all,after])}
+],'farm rabbit pig cow mouse');
+}
+</script>
+<script>
+/* 一下 第八單元 二位數的加減（不進位、不退位） */
+{
+const two=(a,b)=>`<div class="plate" style="margin-bottom:8px">${blocks(a)}</div><div class="plate">${blocks(b)}</div>`;
+const X=(a,b,r)=>({opts:around(r,[r+10,r-10,r+1,r-1].filter(x=>x>0),1)});
+const at=()=>{const a=R(1,7),b=R(1,9-a);return[a*10,b*10]},ao=()=>{const t=R(1,8),o=R(1,8);return[t*10+o,R(1,9-o)]},aa=()=>{const t=R(1,6),o=R(0,7);return[t*10+o,R(1,8-t)*10+R(1,9-o)]};
+const add=(f,p)=>()=>{const[a,b]=f();return addq(a,b,p?two(a,b):'',{...X(a,b,a+b),tip:'長條和長條放一起，小方塊和小方塊放一起。',tip2:'先算有幾個十，再算有幾個一。',why:`${tens(a+b)}，${a} + ${b} = ${a+b}`})};
+const sub=(f,p)=>()=>{const[x,b]=f(),a=x+b;return subq(a,b,p?`<div class="plate">${blocks(a)}</div>`:'',{...X(a,b,a-b),tip:'十從長條拿走，一從小方塊拿走。',tip2:'先算十剩下幾個，再算一剩下幾個。',why:`剩下${tens(a-b)}，${a} − ${b} = ${a-b}`})};
+const rel=()=>{const[a,b]=R(0,1)?ao():at(),c=a+b,m=R(0,1);return{key:'r'+a+','+b+m,t:'pick',stage:m?`<div class="eq">${a} + ${b} = ${c}</div>${eq(`${c} − ${b} = ?`)}`:`<div class="eq">${c} − ${b} = ${a}</div>${eq(`${a} + ${b} = ?`)}`,say:m?`${a}加${b}是${c}。那麼，${c}減${b}是多少？`:`${c}減${b}是${a}。那麼，${a}加${b}是多少？`,opts:around(m?a:c,[b,a+1,c-10,c+10,m?c:a].filter(x=>x>0&&x!==(m?a:c)),1),tip:'加上去，再拿走一樣多，會怎麼樣？',tip2:'看看上面那一行，三個數字是好朋友。',why:m?`加上去又拿走，回到${a}。${c} − ${b} = ${a}`:`拿走又加回來，回到${c}。${a} + ${b} = ${c}`}};
+const miss=()=>{const[a,b]=ao(),c=a+b;return{key:'m'+a+','+b,t:'pick',stage:eq(`${a} + ? = ${c}`),say:`${a}加多少，會變成${c}？`,opts:around(b,[b+1,b-1].filter(x=>x>0),1),tip:`從${a}往上數，數到${c}。`,tip2:`也可以用減的，${c}減${a}。`,why:`${a} + ${b} = ${c}`}};
+unit('g1b-8',[
+ {id:'g1b-8-1',n:'二位數的加法',pic:'<b>24+13</b>',make:()=>mixq([add(at,1),add(ao,1),add(aa,1),add(ao,0),add(at,0)])},
+ {id:'g1b-8-2',n:'二位數的減法',pic:'<b>37−13</b>',make:()=>mixq([sub(at,1),sub(ao,1),sub(aa,1),sub(ao,0),sub(at,0)])},
+ {id:'g1b-8-3',n:'加法和減法的關係',pic:'<b>+ −</b>',make:()=>mixq([rel,miss,rel])}
+],'police bear dog koala tiger');
+}
+</script>
+<script>
+/* 一下 第九單元 做紀錄 */
+{
+const data=(n,lo,hi)=>{const ks=pickN(GEK,n),v=pickN(rng(lo,hi),n);return ks.map((k,i)=>[k,v[i]])};
+const mess=d=>({list:shuf(d.flatMap(([k,n])=>rep(k,n)))});
+const count=()=>{const d=data(3,2,6),[k,n]=one(d);return{key:'c'+k+n,t:'pick',objs:mess(d),say:`東西混在一起了。${tn(k)}有幾個？`,opts:around(n,d.map(x=>x[1]),1),tip:`只要數${tn(k)}。數過的點一下，做記號。`,tip2:`先把${tn(k)}一個一個都點起來，再數紅圈圈。`,why:`${tn(k)}有${n}個`}};
+const rec=()=>{const d=data(3,2,6),[k,n]=one(d);return{key:'r'+k+n,t:'put',k:'dot',n,objs:mess(d),say:`幫老闆做紀錄。有幾個${tn(k)}，就放幾個圓片。`,tip2:`找到一個${tn(k)}，就放一個圓片。不要數到別的東西。`,why:`${tn(k)}有${n}個，記下${n}個圓片`}};
+const most=()=>{const d=data(3,2,6),m=R(0,1),v=d.map(x=>x[1]),t=m?Math.max(...v):Math.min(...v);return{key:'x'+d+m,t:'pick',cols:3,objs:mess(d),say:`哪一種東西最${m?'多':'少'}？`,opts:d.map(([k,n])=>({h:`<span class="face">${thing(k)}</span>`,ok:n===t})),tip:'一種一種分開數。',tip2:'先數完一種，把數字記在心裡，再數下一種。',why:`${tn(d[v.indexOf(t)][0])}最${m?'多':'少'}，有${t}個`}};
+const table=(d,num)=>`<table class="rec"><tr>${d.map(([k])=>`<td>${thing(k)}</td>`).join('')}</tr><tr>${d.map(([,n])=>`<td>${num?n:rep(DOT,n).join('')}</td>`).join('')}</tr></table>`;
+const T=()=>{const d=data(4,1,9),num=R(0,1);return[d,`<p style="text-align:center;font-size:20px;margin-bottom:6px">老闆的紀錄</p>${table(d,num)}`]};
+const how=()=>{const[d,s]=T(),[k,n]=one(d);return{key:'h'+k+n,t:'pick',stage:s,say:`看看老闆的紀錄。${tn(k)}有幾個？`,opts:around(n,d.map(x=>x[1]),0),tip:`先找到${tn(k)}的圖，再看它的下面。`,tip2:'下面的數字，或是圓片，就是有幾個。',why:`${tn(k)}有${n}個`}};
+const top=()=>{const[d,s]=T(),m=R(0,1),v=d.map(x=>x[1]),t=m?Math.max(...v):Math.min(...v);return{key:'t'+d+m,t:'pick',stage:s,say:`看看老闆的紀錄。哪一種最${m?'多':'少'}？`,opts:d.map(([k,n])=>({h:`<span class="face">${thing(k)}</span>`,ok:n===t})),tip:'比一比下面那一排。',tip2:m?'找找看，哪一個的數量最大？':'找找看，哪一個的數量最小？',why:`${tn(d[v.indexOf(t)][0])}最${m?'多':'少'}，有${t}個`}};
+const diff=()=>{const[d,s]=T(),[a,b]=pickN(d,2).sort((x,y)=>y[1]-x[1]),p=R(0,1)&&a[1]+b[1]<=18,n=p?a[1]+b[1]:a[1]-b[1];return{key:'d'+a+b+p,t:'pick',stage:s,say:p?`看看老闆的紀錄。${tn(a[0])}和${tn(b[0])}，一共有幾個？`:`看看老闆的紀錄。${tn(a[0])}比${tn(b[0])}多幾個？`,opts:around(n,[a[1],b[1],p?a[1]-b[1]:a[1]+b[1]].filter(x=>x>0),1),tip:'先找到這兩種東西，各有幾個。',tip2:p?'合起來，用加的。':'比多少，用減的。或是從少的往上數到多的。',why:p?`${a[1]} + ${b[1]} = ${n}`:`${a[1]} − ${b[1]} = ${n}`}};
+unit('g1b-9',[
+ {id:'g1b-9-1',n:'分類和記錄',pic:thing('apple')+thing('ball')+thing('apple'),make:()=>mixq([count,rec,most,count,rec])},
+ {id:'g1b-9-2',n:'看懂統計表',pic:UPIC['g1b-9'],make:()=>mixq([how,top,diff,diff,how])}
+],'cowboy bear rabbit lion');
+}
+</script>
+<script>
+/* 錢幣單元（換錢柑仔店）。用 COINS.mount(元素, 回家函式) 顯示。 */
+{
+const MON=[1,5,10,50,100], R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const sum=a=>a.reduce((x,y)=>x+y,0), rep=(v,n)=>Array(n).fill(v), unit=v=>v===100?'張':'個', nm=v=>v+'元'+(v===100?'鈔票':'');
+const few=n=>{const o=[];for(const v of [...MON].reverse())while(n>=v){o.push(v);n-=v}return o};
+const m=(v,s=1,a='',cls='')=>a?`<button class="m m${v} ${cls}" style="--s:${s}" data-a="${a}" aria-label="${nm(v)}">${v}</button>`:`<span class="m m${v} ${cls}" style="--s:${s}" role="img" aria-label="${nm(v)}">${v}</span>`;
+const scale=n=>n>40?.5:n>20?.62:n>10?.8:1;
+const pile=(a,s)=>a.map(v=>m(v,s||scale(a.length))).join('');
+
+/* 圖 */
+const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.1.8-5.3 4.8 1.5 7L12 17.600l-6.300 3.600 1.500-7L1.900 9.400 9 8.600z" fill="${on?'#f5b400':'#8aa5a3'}" ${on?'stroke="#a86f00" stroke-width="1"':'opacity=".45"'}/></svg>`;
+const stars=n=>`<span class="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(i=>star(i<=n)).join('')}</span>`;
+const ITEM=[
+ ['棒棒糖','<path d="M47 50h6v44h-6z" fill="#fff" stroke="#b9c4c2"/><circle cx="50" cy="34" r="27" fill="#e94f64"/><path d="M50 34c0-9 13-7 13 2s-12 16-22 9-9-25 6-29" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'],
+ ['汽水','<path d="M40 8h20v16l8 14v50q0 6-6 6H38q-6 0-6-6V38l8-14z" fill="#79d3e6"/><path d="M60 24l8 14v50q0 6-6 6h-6V24z" fill="#4eb3cc"/><path d="M32 48h36v24H32z" fill="#fff"/><circle cx="50" cy="60" r="8" fill="#d23c2b"/><path d="M38 4h24v8H38z" fill="#d23c2b"/>'],
+ ['冰棒','<path d="M45 68h10v26H45z" fill="#d9a766"/><path d="M28 34q0-28 22-28t22 28v36H28z" fill="#ff8c5a"/><path d="M60 8q12 5 12 26v36H60z" fill="#e66b3b"/><path d="M39 26v30M50 24v32" stroke="#ffd0b3" stroke-width="5" stroke-linecap="round"/>'],
+ ['皮球','<circle cx="50" cy="52" r="39" fill="#fff" stroke="#17302f" stroke-width="3"/><path d="M50 14a38 38 0 0 1 33 19L50 52z" fill="#d23c2b"/><path d="M83 71a38 38 0 0 1-33 19V52z" fill="#ffcb3d"/><path d="M17 71a38 38 0 0 1 0-38l33 19z" fill="#2f86c9"/><circle cx="50" cy="52" r="7" fill="#17302f"/>'],
+ ['鉛筆','<g transform="rotate(35 50 50)"><path d="M40 16h20v54H40z" fill="#ffcb3d"/><path d="M52 16h8v54h-8z" fill="#e0a51a"/><path d="M40 70h20L50 94z" fill="#f2d3a8"/><path d="M46 85h8l-4 9z" fill="#17302f"/><path d="M40 4h20v9H40z" fill="#f08a94"/><path d="M40 12h20v6H40z" fill="#b3bdc3"/></g>'],
+ ['麵包','<path d="M12 60q0-34 38-34t38 34v14q0 8-8 8H20q-8 0-8-8z" fill="#d98b3c"/><path d="M12 64h76v10q0 8-8 8H20q-8 0-8-8z" fill="#b56a24"/><path d="M30 36l8 16M47 31l6 18M64 33l5 17" stroke="#ffe0a8" stroke-width="5" stroke-linecap="round"/>'],
+ ['小汽車','<path d="M24 46l10-20h30l14 20z" fill="#bfe9f2"/><path d="M8 46h78q8 0 8 10v16H6V54q0-8 2-8z" fill="#d23c2b"/><path d="M6 62h88v10H6z" fill="#a52b1d"/><path d="M48 26v20" stroke="#d23c2b" stroke-width="5"/><g fill="#17302f"><circle cx="27" cy="73" r="12"/><circle cx="73" cy="73" r="12"/></g><g fill="#fff"><circle cx="27" cy="73" r="5"/><circle cx="73" cy="73" r="5"/></g>'],
+ ['氣球','<path d="M50 72q-8 12 2 24" fill="none" stroke="#b9c4c2" stroke-width="4"/><ellipse cx="50" cy="38" rx="29" ry="34" fill="#2f86c9"/><path d="M62 7a29 34 0 0 1-6 64q18-30 6-64z" fill="#216aa3"/><path d="M44 78l6-8 6 8z" fill="#2f86c9"/><ellipse cx="38" cy="26" rx="6" ry="9" fill="#b7dcf5"/>'],
+ ['蘋果','<path d="M50 28q-34-14-38 18-2 32 24 46 8 2 14-2 6 4 14 2 26-14 24-46-4-32-38-18z" fill="#d23c2b"/><path d="M72 23q16 4 16 23 2 32-24 46 20-32 8-69z" fill="#a52b1d"/><path d="M50 30q0-14 6-22" fill="none" stroke="#7b3f17" stroke-width="6" stroke-linecap="round"/><path d="M56 18q10-14 24-8-8 14-24 8z" fill="#4c9a3f"/>'],
+ ['小魚','<path d="M66 50l28-24v48z" fill="#e66b3b"/><ellipse cx="42" cy="50" rx="36" ry="25" fill="#ffcb3d"/><path d="M42 26q14 24 0 48M56 28q12 22 0 44" fill="none" stroke="#e66b3b" stroke-width="6"/><circle cx="22" cy="44" r="5" fill="#17302f"/>'],
+ ['香蕉','<path d="M22 12l10-4 4 12q0 40 50 46l2 10Q30 96 22 24z" fill="#ffd84d"/><path d="M22 24q8 72 66 52l0-4Q36 80 28 20z" fill="#dba51c"/><path d="M21 8l10-3 2 10-10 3z" fill="#7b3f17"/>'],
+ ['雨傘','<path d="M50 46v38q0 10 10 10t10-9" fill="none" stroke="#7b3f17" stroke-width="6" stroke-linecap="round"/><path d="M8 52q2-42 42-42t42 42q-10-9-21 0-10-9-21 0-11-9-21 0-11-9-21 0z" fill="#d23c2b"/><path d="M50 10q-20 14-21 42 10-9 21 0 11-9 21 0Q70 24 50 10z" fill="#ffcb3d"/><path d="M50 4v8" stroke="#7b3f17" stroke-width="5" stroke-linecap="round"/>'],
+ ['風箏','<path d="M50 66q-18 10-4 18t-6 14" fill="none" stroke="#e94f64" stroke-width="4" stroke-linecap="round"/><path d="M50 4l28 28-28 38-28-38z" fill="#2f86c9"/><path d="M50 4l28 28H50z" fill="#ffcb3d"/><path d="M50 70V32H22z" fill="#d23c2b"/>'],
+ ['蛋糕','<path d="M12 56h76v32q0 6-6 6H18q-6 0-6-6z" fill="#f2c07a"/><path d="M12 72h76v7H12z" fill="#d23c2b"/><path d="M12 60V48q0-10 10-10h56q10 0 10 10v12q-6 9-13 0-6 9-12 0-7 9-13 0-6 9-13 0-6 9-12 0-7 9-13 0z" fill="#ffd9e0"/><path d="M46 18h8v20h-8z" fill="#2f86c9"/><path d="M50 2q8 9 0 14-8-5 0-14z" fill="#ff9d2e"/>'],
+ ['小船','<path d="M47 8h5v56h-5z" fill="#7b3f17"/><path d="M54 12q30 18 32 44H54z" fill="#fff" stroke="#b9c4c2" stroke-width="2"/><path d="M45 20q-22 14-26 36h26z" fill="#ffcb3d"/><path d="M8 64h84q-6 26-22 26H30Q14 90 8 64z" fill="#d23c2b"/><path d="M8 64h84l-3 8H11z" fill="#a52b1d"/>'],
+ ['皇冠','<path d="M10 28l20 20L50 14l20 34 20-20-8 50H18z" fill="#ffcb3d"/><path d="M50 14l20 34 20-20-8 50H50z" fill="#e0a51a"/><path d="M18 78h64v12H18z" fill="#d23c2b"/><g fill="#2f86c9"><circle cx="10" cy="26" r="6"/><circle cx="50" cy="12" r="7"/><circle cx="90" cy="26" r="6"/></g>'],
+ ['火箭','<path d="M40 78h20l-10 20z" fill="#ff9d2e"/><path d="M32 52L16 76l18-2zM68 52l16 24-18-2z" fill="#a52b1d"/><path d="M50 4q22 22 18 60l-5 14H37l-5-14Q28 26 50 4z" fill="#fff"/><path d="M50 4q22 22 18 60l-5 14h-9Q64 40 50 4z" fill="#d5e0de"/><path d="M50 4q10 10 14 22H36Q40 14 50 4z" fill="#d23c2b"/><circle cx="50" cy="44" r="9" fill="#2f86c9" stroke="#17302f" stroke-width="3"/>'],
+ ['恐龍','<path d="M58 14h22q12 0 12 12v12H70v14q0 34-34 34Q14 86 4 66q18 8 26-8 8-14 22-14z" fill="#4c9a3f"/><path d="M32 80h12v16H32zM54 78h12v18H54z" fill="#39782f"/><path d="M52 16l-9 6 8 6-10 7 8 6-12 6 4 8-12 2" fill="none" stroke="#ffcb3d" stroke-width="5" stroke-linejoin="round"/><circle cx="76" cy="24" r="4" fill="#17302f"/><path d="M92 32H76" stroke="#17302f" stroke-width="3"/>'],
+ ['機器人','<path d="M50 4v14" stroke="#93a0a7" stroke-width="5"/><circle cx="50" cy="7" r="6" fill="#d23c2b"/><path d="M12 56h12v26H12zM76 56h12v26H76z" fill="#93a0a7"/><rect x="24" y="16" width="52" height="34" rx="9" fill="#79d3e6"/><rect x="24" y="53" width="52" height="34" rx="6" fill="#2f86c9"/><path d="M32 87h12v10H32zM56 87h12v10H56z" fill="#93a0a7"/><circle cx="39" cy="31" r="6" fill="#17302f"/><circle cx="61" cy="31" r="6" fill="#17302f"/><path d="M40 43h20" stroke="#17302f" stroke-width="4"/><circle cx="50" cy="69" r="8" fill="#ffcb3d"/>'],
+ ['小雞','<path d="M38 84v12M62 84v12" stroke="#e66b3b" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="54" r="35" fill="#ffd84d"/><path d="M64 22a35 35 0 0 1-4 66q24-30 4-66z" fill="#e9b52a"/><path d="M42 20q0-12 8-14 8 4 6 14" fill="#ffd84d"/><circle cx="37" cy="46" r="5" fill="#17302f"/><circle cx="63" cy="46" r="5" fill="#17302f"/><path d="M42 54h16l-8 11z" fill="#e66b3b"/>'],
+ ['星球','<circle cx="50" cy="50" r="29" fill="#e66b3b"/><path d="M60 23a29 29 0 0 1-18 55q36-12 18-55z" fill="#b94a20"/><path d="M24 40q20 8 40-6M23 56q24 8 46-8" fill="none" stroke="#ffb88a" stroke-width="5"/><path d="M23 60Q2 74 8 78q10 6 48-14 40-22 36-34-2-5-18 1" fill="none" stroke="#ffcb3d" stroke-width="6" stroke-linecap="round"/>'],
+ ['火車','<path d="M46 18h44v50H46z" fill="#2f86c9"/><path d="M56 28h24v20H56z" fill="#bfe9f2"/><path d="M42 12h52v8H42z" fill="#a52b1d"/><path d="M8 42h40v30H8z" fill="#d23c2b"/><path d="M16 22h14v20H16z" fill="#17302f"/><path d="M12 16h22v8H12z" fill="#ffcb3d"/><path d="M4 68h90v8H4z" fill="#17302f"/><g fill="#ffcb3d" stroke="#17302f" stroke-width="5"><circle cx="22" cy="82" r="10"/><circle cx="46" cy="82" r="10"/><circle cx="76" cy="80" r="13"/></g>'],
+ ['獎盃','<path d="M26 18H10q0 28 22 30M74 18h16q0 28-22 30" fill="none" stroke="#e0a51a" stroke-width="7"/><path d="M24 8h52q2 48-20 54v14H44V62Q22 56 24 8z" fill="#ffcb3d"/><path d="M62 8h14q2 48-20 54v14h-6V62q16-12 12-54z" fill="#e0a51a"/><path d="M30 76h40v16H30z" fill="#7b3f17"/><path d="M50 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff"/>']];
+const ICO={say:'<path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',ok:'<path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>',no:'<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/>',go:'<path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>',home:'<path d="M2 12L12 3l10 9h-3v9h-5v-6h-4v6H5v-9z" fill="currentColor"/>',again:'<path d="M19 12a7 7 0 1 1-2-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 2v7h-7z" fill="currentColor"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+const item=i=>`<svg viewBox="0 0 100 100" role="img" aria-label="${ITEM[i][0]}">${ITEM[i][1]}</svg>`;
+const catG=mood=>`<path d="M22 138q-4-52 48-52t48 52z" fill="#d23c2b"/><path d="M96 92q24 12 22 46H98z" fill="#a52b1d"/><path d="M48 96h44v42H48z" fill="#fff"/><path d="M60 108h20v14H60z" fill="#ffcb3d"/>
+<path d="M22 44L24 6l28 18zM118 44L116 6 88 24z" fill="#e08a35"/><path d="M29 30l1-14 12 9zM111 30l-1-14-12 9z" fill="#ffc7b5"/>
+<ellipse cx="70" cy="58" rx="52" ry="42" fill="#f3a24a"/><path d="M104 27q18 14 18 31 0 34-38 41 26-22 20-72z" fill="#dd8430"/><ellipse cx="70" cy="74" rx="26" ry="19" fill="#fff2df"/>
+<path d="M70 17v15M57 19l3 12M83 19l-3 12" stroke="#b5601a" stroke-width="5" stroke-linecap="round"/>
+${mood==='happy'?'<path d="M40 56q8-11 16 0M84 56q8-11 16 0" fill="none" stroke="#2b2320" stroke-width="5" stroke-linecap="round"/>':'<ellipse cx="48" cy="54" rx="6" ry="8" fill="#2b2320"/><ellipse cx="92" cy="54" rx="6" ry="8" fill="#2b2320"/><circle cx="50" cy="51" r="2.500" fill="#fff"/><circle cx="94" cy="51" r="2.500" fill="#fff"/>'}
+<path d="M65 66h10l-5 6z" fill="#b5483a"/>${mood==='oops'?'<circle cx="70" cy="81" r="5" fill="#7c2a20"/>':'<path d="M58 75q6 8 12 0 6 8 12 0" fill="none" stroke="#7c2a20" stroke-width="4" stroke-linecap="round"/>'}
+<path d="M24 66l-16-4M24 74l-16 3M116 66l16-4M116 74l16 3" stroke="#fff2df" stroke-width="3" stroke-linecap="round"/>`;
+const cat=mood=>`<svg viewBox="0 0 140 138" role="img" aria-label="貓咪老闆">${catG(mood)}</svg>`;
+const put=(i,x,y,s)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100">${ITEM[i][1]}</svg>`;
+const coin=(x,y,r,v,a,b)=>`<circle cx="${x}" cy="${y+3}" r="${r}" fill="#5d2b12"/><circle cx="${x}" cy="${y}" r="${r}" fill="${b}"/><circle cx="${x}" cy="${y}" r="${r-4}" fill="${a}"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" fill="#2b2320">${v}</text>`;
+const scene=()=>`<svg id="scene" viewBox="0 0 720 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="貓咪老闆站在柑仔店櫃台後面，架上擺滿零食和玩具">
+<path d="M-900 0h2520v400H-900z" fill="#f4b942"/><path d="M-900 90h2520v60H-900z" fill="#e2a22e"/>
+<g fill="#9c5726"><path d="M-900 206h1120v12H-900zM500 206h1120v12H500z"/></g><g fill="#7b3f17"><path d="M-900 218h1120v6H-900zM500 218h1120v6H500z"/></g>
+${[-280,-190,-100,-10,60,140,510,590,670,750,840,930].map((x,k)=>put(k%7,x,136,72)).join('')}
+<svg x="245" y="92" width="230" height="227" viewBox="0 0 140 138">${catG('happy')}</svg>
+<path d="M-900 300h2520v100H-900z" fill="#b5652c"/><path d="M-900 300h2520v16H-900z" fill="#dc8d49"/><path d="M-900 316h2520v7H-900z" fill="#834116"/>
+<rect x="196" y="262" width="86" height="40" rx="5" fill="#e0726f"/><rect x="201" y="267" width="76" height="30" rx="3" fill="#f6bdb5"/><text x="239" y="290" text-anchor="middle" font-size="22" fill="#2b2320">100</text>
+${coin(462,276,25,50,'#ffe07a','#c8931b')}${coin(510,279,22,10,'#eef1f2','#93a0a7')}${coin(552,281,20,5,'#eef1f2','#93a0a7')}${coin(590,283,18,1,'#eeb184','#a85f31')}
+${Array.from({length:42},(_,k)=>{const x=-900+k*60,c=k%2?'#fff':'#d23c2b',d=k%2?'#dfe9e8':'#a52b1d';return`<path d="M${x} 0h60v62a30 26 0 0 1-60 0z" fill="${c}"/><path d="M${x} 52h60v10a30 26 0 0 1-60 0z" fill="${d}"/>`}).join('')}
+</svg>`;
+
+/* 關卡 */
+const LV=[
+ {k:'count',n:'數數有多少',d:'把錢加起來'},{k:'up',n:'小錢換大錢',d:'5個1元換1個5元'},{k:'down',n:'大錢換小錢',d:'100元能換幾個50元'},
+ {k:'pay',n:'剛剛好付錢',d:'拿出正確的錢'},{k:'swap',n:'換錢高手',d:'換成指定的個數'},{k:'change',n:'小老闆找錢',d:'客人給太多，要找多少'},
+ {k:'final',n:'總測驗',d:'10 題，每題只能答一次'},
+ {k:'find',n:'認識錢幣',d:'找出老闆說的錢'},{k:'ones',n:'數 1 元',d:'一個一個數，最多到 10'},{k:'five',n:'5 個換 1 個',d:'5 個 1 元換 1 個 5 元'},
+ {k:'more',n:'哪個錢多'},{k:'plus5',n:'從 5 開始數'},{k:'tens',n:'10、20、30'},{k:'ten',n:'換 10 元'},{k:'enough',n:'夠不夠買'},{k:'mix',n:'大挑戰'},
+ {k:'join',n:'兩盤合起來'},{k:'mixc',n:'大錢先數'},{k:'pay2',n:'自己配錢'},{k:'big',n:'換 50 和 100'},{k:'part',n:'大錢拆開'},{k:'chg1',n:'數上去找錢'},{k:'mquiz',n:'中階挑戰'}];
+const PIC=()=>[[5],[1,1,1],[1,1,1,1,1]].map(a=>a.map(v=>m(v,a.length>1?.72:1.2)).join('')).concat([m(5)+m(10),m(5,.95)+m(1,.8)+m(1,.8),rep(10,3).map(v=>m(v,.75)).join(''),m(5,.62)+m(5,.62)+ic('go')+m(10,.62),item(3)+ic('ok')+ic('no'),item(15),
+ m(1,.7)+m(1,.7)+'<b>+</b>'+m(1,.7),m(10,.9)+m(1,.75)+m(1,.75),item(0)+m(10,.7)+m(1,.7),m(50,.85)+m(100,.6),m(10,.8)+ic('go')+m(5,.65)+m(5,.65),m(10,.8)+ic('go')+item(3),item(22)]);
+const cum=(a,b=0)=>a.map(v=>b+=v);
+const kid=()=>S.lv>6;
+const PAIR=[[1,5,5],[5,2,10],[1,10,10],[10,5,50],[50,2,100],[10,10,100],[5,10,50]];
+const SWAP=[[10,2,[5,5]],[10,6,[5,1,1,1,1,1]],[50,5,rep(10,5)],[50,6,[10,10,10,10,5,5]],[50,7,[10,10,10,5,5,5,5]],[100,2,[50,50]],[100,6,[50,10,10,10,10,10]],[100,7,[50,10,10,10,10,5,5]]];
+const near=(a,x)=>shuf([a,...shuf([...new Set(x)].filter(v=>v>0&&v!==a)).slice(0,3)]);
+const pairs=()=>{const p=shuf(PAIR);return p.slice(0,5)};
+const G={
+ count(i){const T=[[1,5,10],[1,5,10],[1,5,10,50],MON,MON][i],k=[2,R(2,3),3,3,4][i],P=shuf(T).slice(0,k).sort((a,b)=>a-b);const c=P.flatMap(v=>rep(v,v===100?1:R(1,v===50?2:3))).reverse(),a=sum(c);
+  return{t:'pick',show:c,say:'這裡一共是多少元？',opts:near(a,[c.length,a+1,a-1,a+5,a-5,a+10]),ans:a,u:'元',why:'從最大的錢開始加：'+c.join(' + ')+' = '+a+'元',demo:c}},
+ up(i,p){const[v,n,b]=p;return{t:'pick',show:rep(v,n),say:`${n}${unit(v)}${v}元，可以換成哪一個？`,opts:near(b,MON.slice(1)).sort((x,y)=>x-y),ans:b,coin:1,why:`${n}${unit(v)}${v}元加起來是${b}元，所以換1${unit(b)}${b}元`,demo:rep(v,n)}},
+ down(i,p){const[v,n,b]=p;return{t:'pick',show:[b],say:`1${unit(b)}${b}元，可以換幾${unit(v)}${v}元？`,opts:near(n,[1,2,4,5,10,20]).sort((x,y)=>x-y),ans:n,u:unit(v),why:`${n}${unit(v)}${v}元，加起來剛好是${b}元`,demo:rep(v,n)}},
+ pay(i){const p=R(...[[3,9],[11,19],[21,49],[51,79],[81,135]][i]),g=R(0,6);return{t:'tray',g,price:p,say:`${ITEM[g][0]}賣${p}元，請拿出剛剛好的錢。`,target:p,sumOn:1,demo:few(p),why:`${few(p).join(' + ')} = ${p}元`}},
+ swap(i,p,x){const[b,n,d]=x;return{t:'tray',show:[b],say:`請把${b}元換成剛好${n}個錢幣。`,target:b,n,sumOn:1,demo:d,why:`${d.join(' + ')} = ${b}元，一共${n}個`}},
+ change(i){const[P,a,b]=[[10,1,9],R(0,1)?[20,11,19]:[50,11,39],[50,20,45],[100,55,95],[100,21,79]][i],p=R(a,b),g=R(0,6),c=P-p;return{t:'tray',g,price:p,paid:P,say:`${ITEM[g][0]}賣${p}元，客人給你${P}元。要找客人多少錢？`,target:c,demo:few(c),why:`${P} − ${p} = ${c}元`}}
+};
+const dist=(a,b,n)=>shuf(Array.from({length:b-a+1},(_,i)=>a+i)).slice(0,n),asc=a=>a.sort((x,y)=>x-y),one=a=>a[R(0,a.length-1)],uniq=(f,n)=>{const o=[],k=new Set;for(let t=0;o.length<n&&t<300;t++){const x=f(),j=JSON.stringify(x);if(!k.has(j)){k.add(j);o.push(x)}}return o};
+const KG={
+ find(){return shuf(MON).map((v,i)=>({t:'pick',coin:1,say:`哪一${unit(v)}是${v}元？`,opts:near(v,MON).slice(0,9).filter((o,j,a)=>i>2||o===v||a.filter(x=>x!==v).indexOf(o)<2),ans:v,why:`這${unit(v)}就是${v}元`,demo:[v]}))},
+ ones(){return asc(dist(1,10,5)).map(n=>{const g=R(0,15);return{t:'tray',g,price:n,bank:[1],target:n,sumOn:1,say:`${ITEM[g][0]}賣${n}元，請放${n}個1元。`,why:`數到${n}，就是${n}元`,demo:rep(1,n)}})},
+ five(){const T=t=>({t:'tray',show:[5],bank:[1],target:5,sumOn:1,say:t,why:'5個1元，換到1個5元',demo:rep(1,5)}),Q=()=>({t:'pick',grp:1,show:[5],say:'哪一盤可以換5元？數數看。',opts:shuf([5,...shuf([2,3,4,6,7]).slice(0,R(1,2))]),ans:5,why:'這一盤有5個1元，可以換1個5元',demo:rep(1,5)});
+  return shuf([T('老闆有1個5元。放5個1元，跟他換！'),Q(),{t:'pick',coin:1,show:rep(1,5),say:'5個1元，可以換哪一個？',opts:shuf([1,5,10]),ans:5,why:'5個1元，換1個5元',demo:rep(1,5)},Q(),T('要放幾個1元，才能換5元？自己數數看。')])},
+ more(){const P=()=>{const t=R(0,3);if(!t){const[a,b]=asc(shuf(MON).slice(0,2));return[[a],[b]]}if(t===1){const a=R(1,4);return[rep(1,a),rep(1,a+R(1,3))]}return t===2?[rep(1,R(2,4)),[5]]:[rep(1,R(3,7)),[10]]};return uniq(P,5).map(([x,y],i)=>{const z=shuf([x,y]),w=z.indexOf(y);
+  return{t:'pick',sets:z,say:x.length>1||y.length>1?'哪一盤的錢比較多？':'哪一個錢比較多？',opts:[0,1],ans:w,tips:{[1-w]:`這邊只有${sum(x)}元。另外一邊有${sum(y)}元，比較多。`},why:`${sum(y)}元比${sum(x)}元多`+(x.length>y.length?'。不是看有幾個，要看上面的數字':''),demo:y}})},
+ plus5(){return shuf([6,7,8,9,10]).map(n=>{const g=R(0,15),c=[6,7,8,9,10].slice(0,n-5);return{t:'tray',g,price:n,pre:[5],bank:[1,5],target:n,sumOn:1,say:`${ITEM[g][0]}賣${n}元。盤子裡有5元了，再放1元，從5數到${n}。`,why:`5、${c.join('、')}，就是${n}元`,demo:[5,...rep(1,n-5)]}})},
+ tens(){return shuf([2,3,4,5,6]).map((n,i)=>{const g=R(0,15);return{t:'tray',g,price:n*10,bank:[10],target:n*10,sumOn:1,say:`${ITEM[g][0]}賣${n*10}元。請放10元，10、20，數到${n*10}。`.replace('10、20，數到20','10、20'),why:`${rep(0,n).map((_,j)=>j*10+10).join('、')}，就是${n*10}元`,demo:rep(10,n)}})},
+ ten(){const T={t:'tray',show:[10],target:10,sumOn:1};const F={...T,bank:[5],demo:[5,5],why:'2個5元，換到1個10元'},z=shuf([[5,5],...shuf([[5],[1,1,1],[5,1,1],rep(1,6),[5,1]]).slice(0,2)]),w=z.findIndex(a=>sum(a)===10);
+  return shuf([{...F,say:'老闆有1個10元。放2個5元，跟他換！'},{t:'pick',coin:1,show:[5,5],say:'2個5元，可以換哪一個？',opts:shuf([1,10,50]),ans:10,tips:{1:'那是1元，太少了。找找看10元。',50:'那是50元，太多了。找找看10元。'},why:'2個5元，換1個10元',demo:[5,5]},
+  {...T,bank:[1],demo:rep(1,10),say:'這次用1元換。放10個1元，換1個10元！',why:'10個1元，換到1個10元'},{t:'pick',show:[10],sets:z,opts:[0,1,2],ans:w,say:'哪一盤可以換10元？',tips:Object.fromEntries(z.map((a,i)=>[i,`這一盤只有${sum(a)}元，還不夠。`])),why:'2個5元，可以換1個10元',demo:[5,5]},{...F,say:'要放幾個5元，才能換10元？自己想想看。'}])},
+ enough(){return uniq(()=>{const t=R(0,2),c=t===0?rep(1,R(2,6)):t===1?[5]:[10],s=sum(c);return[R(0,1)?R(Math.max(1,s-3),s):R(s+1,s+4),c]},5).map(([p,c])=>{const s=sum(c),y=s>=p?1:0,g=R(0,15),w=s===p?`剛剛好${p}元，夠買`:y?`你有${s}元，比${p}元多，夠買`:`你只有${s}元，還不到${p}元，不夠買`;
+  return{t:'pick',yn:1,g,price:p,show:c,say:`${ITEM[g][0]}賣${p}元。你有${c.length}個${c[0]}元，夠不夠買？夠，按勾勾。不夠，按叉叉。`,opts:[1,0],ans:y,tips:{[1-y]:w+'。'},why:w,demo:c}})},
+ join(){return uniq(()=>[R(1,5),R(1,4)],5).sort((x,y)=>sum(x)-sum(y)).map(([a,b])=>{const n=a+b;return{t:'pick',tap:1,two:[rep(1,a),rep(1,b)],u:'元',say:`這邊有${a}元，那邊有${b}元。合起來是多少元？`,opts:near(n,[n+1,n-1,n+2,a,b]).sort((x,y)=>x-y),ans:n,tip:'點錢幣，兩邊都要數到。',tip2:`這邊有${a}元了，從${a}再往上數${b}個。`,why:`${a}元加${b}元，是${n}元`,demo:rep(1,n)}})},
+ mixc(){return uniq(()=>[...one([[10],[5],[10,5],[5,5],[10,10],[10,10,5],[10,5,5]]),...rep(1,R(1,4))],5).sort((x,y)=>sum(x)-sum(y)).map(c=>{const n=sum(c);return{t:'pick',tap:1,quiet:1,show:c,u:'元',say:'這裡一共是多少元？從最大的錢開始，自己數數看。',opts:near(n,[c.length,n+1,n-1,n+5]).sort((x,y)=>x-y),ans:n,tip:`從${c[0]}元開始，再加旁邊的錢。數過的點一下，做記號。`,tip2:`跟我一起數：${cum(c).slice(0,-1).join('、')}，再來呢？`,why:`${cum(c).join('、')}，一共${n}元`,demo:c}})},
+ pay2(){return asc(dist(6,29,5)).map(p=>{const d=few(p),g=R(0,15);return{t:'tray',g,price:p,bank:[1,5,10],target:p,sumOn:1,say:`${ITEM[g][0]}賣${p}元。請你配出${p}元。`,tip2:`先放${d[0]}元，再慢慢加到${p}元。可以照著下面放。`,why:`${cum(d).join('、')}，就是${p}元`,demo:d}})},
+ big(){const z=shuf([rep(10,5),...shuf([rep(10,3),rep(10,4),rep(5,5),[10,10,5]]).slice(0,2)]);return shuf([
+  {t:'pick',tap:1,coin:1,show:rep(10,5),say:'5個10元，可以換哪一個？點錢幣，跟著數。',opts:[10,50,100],ans:50,tip:'點每一個10元：10、20，繼續數。',why:'10、20、30、40、50。5個10元，換1個50元',demo:rep(10,5)},
+  {t:'tray',show:[50],bank:[10],target:50,sumOn:1,say:'老闆有1個50元。放10元，數到50，跟他換！',tip2:'要放5個10元。',why:'5個10元，換到1個50元',demo:rep(10,5)},
+  {t:'pick',sets:z,opts:[0,1,2],ans:z.findIndex(a=>sum(a)===50),say:'哪一盤可以換1個50元？',tips:Object.fromEntries(z.map((a,i)=>[i,`這一盤只有${sum(a)}元，還不到50元。`])),why:'5個10元，可以換1個50元',demo:rep(10,5)},
+  {t:'pick',tap:1,coin:1,show:[50,50],say:'2個50元，可以換哪一個？',opts:[10,50,100],ans:100,tip:'點一點，50，再加50，是多少？',why:'50、100。2個50元，換1張100元',demo:[50,50]},
+  {t:'tray',show:[100],bank:[10,50],target:100,sumOn:1,say:'老闆有1張100元。你想放什麼錢，跟他換？',tip2:'放2個50元就可以了。',why:'加起來是100元，換到1張100元',demo:[50,50]}])},
+ part(){return shuf([[10,2,[5,5]],[5,5,rep(1,5)],[50,5,rep(10,5)],[100,2,[50,50]],[10,6,[5,1,1,1,1,1]],[10,10,rep(1,10)],[50,10,rep(5,10)],[100,10,rep(10,10)],[50,6,[10,10,10,10,5,5]],[100,6,[50,10,10,10,10,10]]]).slice(0,5).map(([b,n,d])=>{const g=[...new Set(d)].map(v=>`${d.filter(x=>x===v).length}個${v}元`);return{t:'tray',show:[b],bank:MON.filter(v=>v<b),target:b,n,sumOn:1,say:`把${b}元拆成${n}個錢，加起來還是${b}元。`,tip2:g.length>1?`先放${g.join('，再放')}。`:`用${g[0]}試試看。`,why:`${cum(d).join('、')}。${n}個錢，還是${b}元`,demo:d}})},
+ chg1(){return uniq(()=>{const P=one([5,10,10,10,20]);return[P,R(P===20?15:P-5||1,P-1)]},5).sort((x,y)=>x[0]-y[0]).map(([P,p])=>{const g=R(0,15),c=P-p;return{t:'tray',g,price:p,paid:P,base:p,bank:[1],target:c,say:`${ITEM[g][0]}賣${p}元，客人給你${P}元。從${p}往上數，數到${P}，就是要找的錢。`,tip2:`從${p}往上數：${cum(rep(1,c),p).join('、')}。`,why:`從${p}數到${P}，放了${c}元，所以找客人${c}元`,demo:rep(1,c)}})},
+ mquiz(){return shuf(['join','mixc','mixc','pay2','big','part','chg1','pay2']).map(k=>({...one(KG[k]()),k}))},
+ mix(){return shuf(['find','ones','five','more','plus5','tens','ten','enough']).map(k=>({...one(KG[k]()),k}))}
+};
+const make=l=>{
+ if(l>6)return KG[LV[l].k]().map(q=>({k:LV[l].k,...q}));
+ if(l<6){const p=pairs(),s=shuf(SWAP).slice(0,5).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);return[0,1,2,3,4].map(i=>({...G[LV[l].k](i,p[i],s[i]),k:LV[l].k}))}
+ const p=pairs(),s=shuf(SWAP);
+ return shuf(['count','up','down','pay','swap','count','down','pay','change','change'].map((k,j)=>({...G[k](j<5?R(1,2):R(3,4),p[j%5],s[j%8]),k,sumOn:0})))};
+
+/* 狀態 */
+const KEY='kam-a-tiam-v1';let P={stars:{},pts:0,best:0,stat:{},all:false,mute:false,kid:true};
+try{P={...P,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+if(P.mode==null)P.mode=P.kid?0:2;const RNG=[[7,16],[16,23],[0,7]],MODE=['幼兒模式','中階模式','闖關模式'],mid=()=>S.lv>15;
+let S={v:'home'},fresh=-1,wipe=false;
+const open=l=>l>6||P.all||l===0||(P.stars[l-1]||0)>0;
+const title=()=>P.pts>=450?'換錢大王':P.pts>=250?'小店長':P.pts>=100?'小店員':'小學徒';
+let ac;const beep=(...f)=>{if(P.mute)return;try{ac=ac||new AudioContext();ac.resume();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}};
+const tts='speechSynthesis'in self;
+let U;const speak=t=>{try{speechSynthesis.cancel();const u=U=new SpeechSynthesisUtterance(t.replace(/ − /g,'減').replace(/ \+ /g,'加').replace(/ = /g,'，等於').replace(/\+(\d+) 分/g,'加$1分').replace(/−/g,'減').replace(/(^|[^0-9])2(?=[個元張])/g,'$1兩')),v=speechSynthesis.getVoices().filter(x=>/^zh[-_]TW/i.test(x.lang))[0];if(v)u.voice=v;u.lang='zh-TW';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+
+const tell=t=>{if(!P.mute&&tts)speak(t)};
+const all=q=>q.two?q.two.flat():q.show,coins=(a,o)=>a.map((v,i)=>m(v,1,'cnt:'+(i+o),S.cnt.includes(i+o)?'on':'')).join('');
+/* 畫面 */
+const V={
+home(){return scene()+`<main>${onHome?'<button class="btn alt" data-a="street" style="margin-bottom:14px">'+ic("home")+'回數學街</button>':''}<div class="intro"><div><h1>換錢柑仔店</h1><p>幫貓咪老闆數錢、換錢、找錢</p></div><div class="score">${title()}<br><b>${P.pts}</b> 分</div></div>
+<div class="mode">${MODE.map((n,i)=>`<button data-a="mode:${i}" aria-pressed="${P.mode===i}">${n.slice(0,2)}</button>`).join('')}</div>
+${P.mode<2?[[['入門',7,10],['再進一步',10,16]],[['學加法',16,19],['換錢和找錢',19,23]]][P.mode].map(([h,a,b])=>`<h2>${h}</h2><div class="tiles">${LV.slice(a,b).map((l,j)=>`<button data-a="start:${a+j}"><span class="pic">${PIC()[a+j-7]}</span>${l.n}${P.stars[a+j]?`<svg class="got" viewBox="0 0 100 100" role="img" aria-label="已完成">${ITEM[a+j][1]}</svg>`:''}</button>`).join('')}</div>`).join(''):''}
+<div id="levels">${LV.map((l,i)=>P.mode<2||i>6?'':`<button class="lv ${i===6?'final':''}" data-a="start:${i}" ${open(i)?'':'disabled'}><i>${i===6?'考':i+1}</i><span><b>${l.n}</b><span class="dim">${open(i)?l.d:'先過前一關'}${i===6&&P.best?`，最高 ${P.best} 分`:''}</span></span>${open(i)?stars(P.stars[i]||0):'未開放'}</button>`).join('')}</div>
+<div class="desk"><div><h2>自由換錢桌</h2><p>隨便換，看看總數會不會變</p></div><button class="btn alt" data-a="desk:${[10,50,100][P.mode]}">去換錢</button></div>
+<h2>我的貼紙</h2><p>${P.mode<2?'玩完一關送一張，再玩再送。點貼紙聽名字':'拿到 3 顆星，就送一張貼紙'}</p><div class="stick">${ITEM.map((t,i)=>(i<RNG[P.mode][0]||i>=RNG[P.mode][1])&&P.stars[i]!==3?'':`<button data-a="stick:${i}" class="${P.stars[i]===3?'':'no'}">${item(i)}${P.stars[i]===3?`<em>${(P.cnt||{})[i]||1} 張</em>`:''}</button>`).join('')}</div>
+<details id="adult"><summary>給大人看：學習狀況與設定</summary><div><p>第一次就答對的比例</p>${LV.slice(RNG[P.mode][0],RNG[P.mode][1]-1).map(l=>{const[a,b]=P.stat[l.k]||[0,0];return`<div class="bar"><span>${l.n}</span><span><u style="width:${b?a/b*100:0}%"></u></span><span>${b?a+' / '+b+' 題':'還沒玩'}</span></div>`}).join('')}
+<div class="row" style="margin-top:14px">${P.mode<2?'':`<button class="btn plain" data-a="all">${P.all?'恢復依序闖關':'開放全部關卡'}</button>`}<button class="btn plain" data-a="mute">聲音：${P.mute?'關':'開'}</button>${tts?'<button class="btn plain" data-a="test">試聽語音</button>':'<span>這台裝置不支援語音</span>'}<button class="btn plain" data-a="wipe">${wipe?'確定清除？再按一次':'清除紀錄'}</button></div></div></details></main>`},
+play(){const q=S.q[S.i],done=S.fb&&S.fb.done,F=S.lv===6;
+ let b='';
+ if(q.g!=null)b+=`<div class="goods">${item(q.g)}<span class="tag">${q.price}元</span>${q.paid?`<span>客人給</span>${few(q.paid).map(v=>m(v,q.paid===20?.7:.85)).join('')}`:''}</div>`;
+ if(q.show)b+=`<div class="pile" style="margin-bottom:12px">${q.tap?coins(q.show,0):pile(q.show)}</div>`;
+ if(q.t==='pick')b+=`${q.two?`<div class="two"><div class="pile">${coins(q.two[0],0)}</div>+<div class="pile">${coins(q.two[1],q.two[0].length)}</div></div>`:''}${q.tap?`<p class="heard">${q.quiet?'數過的點一下，做記號':S.cnt.length?`數到 ${sum(S.cnt.map(i=>all(q)[i]))} 元`:'點錢幣，跟著數'}</p>`:''}<div class="opts">${q.opts.map(o=>`<button data-a="pick:${o}" ${done||S.bad.includes(o)?'disabled':''} class="${done&&o===q.ans?'good':S.bad.includes(o)?'bad':''}">${q.yn?`<span aria-label="${o?'夠':'不夠'}" style="color:${o?'#1c8a4e':'#d23c2b'}">${ic(o?'ok':'no')}</span>`:q.sets?`<span class="pile">${pile(q.sets[o],q.sets[o].length>1?.85:1)}</span>`:q.coin?m(o,kid()&&o<100?1.25:1):q.grp?`<span class="pile">${pile(rep(1,o),.85)}</span>`:o+' '+q.u}</button>`).join('')}</div>`;
+ else b+=`<div class="tray">${S.tray.map((v,i)=>m(v,scale(S.tray.length),done?'':'take:'+i,i===fresh?'new':'')).join('')||'<span class="dim">點下面的錢，放進盤子</span>'}</div>
+ <div class="sum"><span>${q.base?`從 ${q.base} 元數到 <b>${q.base+sum(S.tray)}元</b>`:`${S.tray.length} 個${q.sumOn||done?`，共 <b>${sum(S.tray)}元</b>`:'，自己加加看'}`}</span><button class="btn plain" data-a="clear" ${done||!S.tray.length?'disabled':''}>清空</button></div>
+ ${done?'':`<div class="bank">${(q.bank||MON).map(v=>m(v,q.bank?(q.bank.length<3?1.5:1.15):1,'add:'+v)).join('')}</div><p class="dim" style="text-align:center">放錯了？點盤子裡的錢拿回來</p><div style="text-align:center;margin-top:12px"><button class="btn" data-a="check" ${S.tray.length?'':'disabled'}>${ic('ok')}我好了</button></div>`}`;
+ return`<main class="${kid()?'kid':''}"><div class="top"><button aria-label="離開" class="btn plain" data-a="home">${ic('home')}</button><div class="dots" role="img" aria-label="第 ${S.i+1} 題，共 ${S.q.length} 題">${S.q.map((_,i)=>`<i class="${S.ok[i]===1?'y':S.ok[i]===0?'n':i===S.i?'c':''}"></i>`).join('')}</div><b>${S.pts} 分</b></div>
+ <div class="ask"><button class="catb" data-a="say" aria-label="再聽一次題目">${cat(S.fb?(S.fb.good?'happy':'oops'):'')}</button><div class="bub"><h2>${q.say}</h2>${tts?'<button class="btn plain" data-a="say">'+ic('say')+'再聽一次'+'</button>':''}</div></div>
+ <div class="card">${b}</div>
+ ${S.fb?`<div class="fb ${S.fb.good?'':'no'} ${done?'':'hint'}" id="fb"><h2>${S.fb.h}</h2><p>${S.fb.p}</p>${done&&!S.fb.good||S.fb.demo?`<div class="pile">${pile(q.demo,.62)}</div>`:''}${done?`<button class="btn" data-a="next" style="margin-top:10px">${ic('go')}${S.i+1<S.q.length?'下一題':'看成績'}</button>`:''}</div>`:''}</main>`},
+end(){const F=S.lv===6,n=S.got,r=S.ok.filter(x=>x).length,miss=[...new Set(S.q.filter((q,i)=>!S.ok[i]).map(q=>LV.find(l=>l.k===q.k).n))];
+ return`<main class="${kid()?'kid':''}"><div class="card end">${cat(n?'happy':'')}<h1>${n?(F?'測驗通過！':kid()?'全部完成！':'過關了！'):'差一點點'}</h1>${stars(n)}<p class="big">${S.pts} 分</p><p>${S.q.length} 題${kid()?`都完成了，第一次就答對 ${S.first} 題`:`答對 ${r} 題`}${n?'':`，答對 ${F?6:3} 題就過關`}</p>
+ ${n===3?`<div style="margin-top:10px"><svg class="prize" viewBox="0 0 100 100" width="140" style="background:#095c59;border-radius:24px;padding:12px">${ITEM[S.lv][1]}</svg><p>得到「${ITEM[S.lv][0]}」貼紙</p></div>`:''}
+ ${F&&miss.length?`<p style="margin-top:10px">可以再練習：${miss.join('、')}</p>`:''}
+ <div class="row">${n&&![6,15,22].includes(S.lv)?`<button class="btn" data-a="start:${S.lv+1}">${ic('go')}下一關</button>`:''}<button class="btn alt" data-a="start:${S.lv}">${ic('again')}再玩一次</button><button class="btn plain" data-a="home">${ic('home')}回店裡</button></div></div></main>`},
+desk(){const D=S.d,c=v=>D.filter(x=>x===v).length,sp={5:[[1,5]],10:[[5,2],[1,10]],50:[[10,5],[5,10]],100:[[50,2],[10,10]]},v=S.sel==null?0:D[S.sel];
+ const up=[[1,5,5],[5,2,10],[10,5,50],[50,2,100]].filter(([a,n])=>c(a)>=n);
+ return`<main><div class="top"><button class="btn plain" data-a="home">回店裡</button><h2>自由換錢桌</h2></div>
+ <div class="card"><p class="total">總共 ${sum(D)}元</p><div class="tray">${D.map((x,i)=>m(x,scale(D.length)*(x===100?1.15:1),'sel:'+i,i===S.sel?'on':'')).join('')}</div>
+ <p style="margin:14px 0 8px">${v?(v===1?'1元是最小的，不能再換小了。':`把這${unit(v)}${v}元換成：`):'點一個錢，把它換小'}</p><div class="row">${(sp[v]||[]).map(([a,n])=>`<button class="btn" data-a="split:${a}:${n}" aria-label="${n}個${a}元">${pile(rep(a,n),.55)}</button>`).join('')}</div>
+ ${up.length?`<p style="margin:16px 0 8px">或是把小錢換大：</p><div class="row">${up.map(([a,n,b])=>`<button class="btn alt" data-a="merge:${a}:${n}:${b}" aria-label="${n}個${a}元換${b}元">${pile(rep(a,n),.55)+ic('go')+m(b,.7)}</button>`).join('')}</div>`:''}
+ ${S.moved?`<p style="margin-top:16px">現在有 ${D.length} 個，樣子變了，但還是 ${sum(D)}元！</p>`:''}</div>
+ <div class="row" style="margin-top:16px"><span>重新開始：</span>${[[5,10],[10,50],[10,50,100]][P.mode].map(x=>`<button class="btn plain" data-a="desk:${x}">${x}元</button>`).join('')}</div></main>`}
+};
+let app=null,onHome=null;
+const draw=()=>{const a=document.activeElement?.dataset?.a,o=document.getElementById('adult')?.open;app.innerHTML=V[S.v]();const d=document.getElementById('adult');if(d&&o)d.open=true;if(a){const e=app.querySelector(`[data-a="${a}"]:not(:disabled)`);e&&e.focus({preventScroll:true})}fresh=-1};
+const go=()=>{draw();scrollTo(0,0)};
+
+const judge=(good,tip,bonus)=>{const q=S.q[S.i],F=S.lv===6;S.tries++;
+ if(S.tries===1){const s=P.stat[q.k]||[0,0];P.stat[q.k]=[s[0]+(good?1:0),s[1]+1]}
+ if(kid()){const h2=mid()&&!good&&S.tries>1;if(h2&&q.tip2)tip=q.tip2;if(good){S.ok[S.i]=1;S.pts+=10;if(S.tries===1)S.first++;S.fb={good:1,done:1,h:'答對了！'+['好棒！','真厲害！','太好了！'][R(0,2)],p:q.why+'。'};beep(660,880,1100)}else{S.fb={good:0,done:0,h:'再試試看',p:tip,demo:h2&&q.t==='tray'};beep(440)}
+  save();draw();document.getElementById('fb')?.scrollIntoView({block:'nearest'});return tell(S.fb.h+(good?'':'！')+S.fb.p)}
+ if(good){let p=S.tries===1?10:5,x='';S.ok[S.i]=1;if(S.tries===1){S.first++;S.streak++}else S.streak=0;
+  if(!F&&S.streak>=3){p+=2;x+=`連對 ${S.streak} 題，多 2 分。`}if(!F&&bonus){p+=3;x+='用最少的錢幣，多 3 分。'}
+  S.pts+=p;S.fb={good:1,done:1,h:`答對了！+${p} 分`,p:q.why+'。'+x+(q.t==='tray'&&!q.n&&!bonus?`其實最少用 ${q.demo.length} 個就可以喔。`:'')};beep(660,880,1100)}
+ else{S.streak=0;beep(300,240);if(F||S.tries>=2){S.ok[S.i]=0;S.fb={good:0,done:1,h:'一起看看答案',p:q.why}}else S.fb={good:0,done:0,h:'再想一下，還有一次機會',p:tip}}
+ save();draw();document.getElementById('fb')?.scrollIntoView({block:'nearest'});tell(S.fb.h+(good?'。':'！')+S.fb.p)};
+
+const A={
+ street(){try{speechSynthesis.cancel()}catch(e){}onHome()},
+ home(){S={v:'home'};try{speechSynthesis.cancel()}catch(e){}go()},
+ start(l){l=+l;S={v:'play',lv:l,i:0,q:make(l),tries:0,bad:[],tray:[],fb:null,ok:[],pts:0,first:0,streak:0,cnt:[]};S.tray=[...(S.q[0].pre||[])];go();tell(LV[l].n+'。'+S.q[0].say)},
+ mode(v){P.mode=+v;save();draw();tell(MODE[P.mode])},
+ cnt(i){if(S.fb?.done)return;i=+i;const q=S.q[S.i];if(q.quiet){S.cnt=S.cnt.includes(i)?S.cnt.filter(j=>j!==i):[...S.cnt,i];beep(520);return draw()}if(S.cnt.includes(i))S.cnt=[];S.cnt.push(i);beep(520);draw();tell(sum(S.cnt.map(j=>all(q)[j]))+'')},
+ pick(o){if(S.fb?.done)return;o=+o;const q=S.q[S.i];if(o!==q.ans)S.bad.push(o);
+  judge(o===q.ans,kid()?(q.tip?q.tip:q.tips?q.tips[o]:q.k==='find'?`那是${o}元。找找看有寫${q.ans}的。`:q.grp?`這一盤有${o}個，要5個才可以。`:'找找看，哪一個寫著5？'):q.k==='count'?(o===q.show.length?'你數的是有幾個錢幣。要看上面的數字，再加起來。':'從最大的錢開始，一個一個加。'):q.k==='up'?`把這些${q.show[0]}元一個一個加起來，是多少元？`:`想想看，${q.say.match(/幾.(\d+)元/)[1]}元要加幾次，才會變成${q.show[0]}元？`)},
+ add(v){if(S.fb?.done||S.tray.length>=30)return;S.tray.push(+v);S.tray.sort((a,b)=>b-a);fresh=S.tray.lastIndexOf(+v);S.fb=null;beep(520);draw();const q=S.q[S.i];if(!q.pre&&!q.base)tell(q.sumOn?sum(S.tray)+'':v+'元')},
+ take(i){S.tray.splice(+i,1);S.fb=null;beep(400);draw();const q=S.q[S.i];if(q.sumOn&&!q.pre&&!q.base)tell(sum(S.tray)+'')},
+ clear(){S.tray=[...(S.q[S.i].pre||[])];S.fb=null;draw()},
+ check(){const q=S.q[S.i],s=sum(S.tray),d=q.target-s,n=S.tray.length;
+  judge(d===0&&(!q.n||n===q.n),kid()?(!d?`總共${s}元，對了！可是要剛好${q.n}個，你放了${n}個。`:q.base?`你數到${q.base+s}了，${d>0?`要數到${q.paid}才可以，再放一些。`:`超過${q.paid}了，拿一些回來。`}`:d>0?`現在有${s}元，還不夠，再放一些。`:`現在有${s}元，太多了，拿一些回來。`):d?(q.k==='change'?`想想看：從${q.price}元數到${q.paid}元，中間差多少？你放的錢${d>0?'太少':'太多'}了。`:`你放了${s}元，${d>0?'還差'+d:'多了'+-d}元。`):`總共${s}元沒錯！可是你用了${n}個，要剛好${q.n}個。${n<q.n?'把一個大的換成小的試試。':'把幾個小的換成大的試試。'}`,!q.n&&n===q.demo.length)},
+ next(){if(S.i+1<S.q.length){S.i++;S.tries=0;S.cnt=[];S.bad=[];S.tray=[...(S.q[S.i].pre||[])];S.fb=null;go();return tell(S.q[S.i].say)}
+  const r=S.ok.filter(x=>x).length,F=S.lv===6;S.got=kid()?3:F?(r===10?3:r>=8?2:r>=6?1:0):(S.first===5?3:r>=4?2:r>=3?1:0);
+  P.stars[S.lv]=Math.max(P.stars[S.lv]||0,S.got);P.pts+=S.pts;if(S.got===3){P.cnt=P.cnt||{};P.cnt[S.lv]=(P.cnt[S.lv]||0)+1}if(F)P.best=Math.max(P.best,S.pts);save();S.v='end';if(S.got)beep(523,659,784,1047);go();tell(S.got===3?`${kid()?'全部完成':F?'測驗通過，滿分':'過關了，3顆星'}！送你一張${ITEM[S.lv][0]}貼紙！`:S.got?`${F?'測驗通過':'過關了'}！你得到${S.got}顆星。`:'差一點點，再玩一次就更厲害了！')},
+ say(){speak(S.q[S.i].say)},
+ desk(v){S={v:'desk',d:[+v],sel:null,moved:0};go();tell(`這裡有${v}元。點一個錢，把它換小。`)},
+ sel(i){S.sel=S.sel===+i?null:+i;draw();if(S.sel!=null)tell(`這是${S.d[i]}元。${S.d[i]===1?'最小了，不能再換小。':'要換成什麼？'}`)},
+ split(a,n){S.d.splice(S.sel,1,...rep(+a,+n));S.d.sort((x,y)=>y-x);S.sel=null;S.moved=1;beep(700,600,520);draw();tell(`換成${n}個${a}元。總共還是${sum(S.d)}元！`)},
+ merge(a,n,b){for(let k=0;k<+n;k++)S.d.splice(S.d.indexOf(+a),1);S.d.push(+b);S.d.sort((x,y)=>y-x);S.sel=null;S.moved=1;beep(520,600,700);draw();tell(`換成1個${b}元。總共還是${sum(S.d)}元！`)},
+ test(){speak('你好，我是貓咪老闆。這是5元。')},
+ stick(i){const e=app.querySelector(`[data-a="stick:${i}"]`),y=P.stars[i]===3;e.classList.remove('hop');void e.offsetWidth;if(y)e.classList.add('hop');beep(y?880:400);tell(y?`${ITEM[i][0]}！你有${(P.cnt||{})[i]||1}張。`:`這張是${ITEM[i][0]}，${i<7?`在「${LV[i].n}」拿到3顆星`:`玩完「${LV[i].n}」`}，就送你。`)},
+ all(){P.all=!P.all;save();draw()},mute(){P.mute=!P.mute;save();beep(660);draw()},
+ wipe(){if(!wipe){wipe=true;return draw()}wipe=false;P={stars:{},cnt:{},pts:0,best:0,stat:{},all:false,mute:P.mute,mode:P.mode};save();draw()}
+};
+/* 掛到畫面上。home：按「回數學街」要做的事，單獨執行時不給；d：上次的遊戲狀態 */
+self.COINS={state:()=>S,mount(el,home,d){app=el;onHome=home||null;S=d?{cnt:[],...d}:{v:'home'};if(!el.dataset.coins){el.dataset.coins=1;el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[f,...x]=b.dataset.a.split(':');if(f!=='wipe')wipe=false;A[f](...x)});}go()}};
+}
+</script>
+<script>
+/* 畫面與流程。題目型別：pick 選一個、put 放剛好、mark 點出來、order 依序點、split 分兩盤、build 用十和一湊數、dial 撥時鐘 */
+{
+const KEY='math-street-v1',COIN='kam-a-tiam-v1';let P={cnt:{},stat:{},g:0,mute:false};
+try{P={...P,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const coinP=()=>{try{return JSON.parse(localStorage.getItem(COIN)||'{}')}catch(e){return{}}};
+const beep=(...f)=>P.mute||tone(...f),tell=t=>P.mute||speak(t);
+const ALL=()=>GRADES.flatMap(g=>g.units).flatMap(([id])=>UNITS[id]||[]);
+const uname=id=>GRADES.flatMap(g=>g.units).find(x=>x[0]===id)[1];
+const CUBE='<svg viewBox="0 0 30 30" preserveAspectRatio="none" role="img" aria-label="方塊"><path d="M1 1h28v28H1z" fill="#ffcb3d" stroke="#8a5f00" stroke-width="2"/></svg>',objOf=k=>k==='dot'?DOT:k==='cube'?CUBE:thing(k);
+let S={v:'home'},wipe=false;
+
+const scene=()=>`<svg id="scene" viewBox="0 0 720 360" preserveAspectRatio="xMidYMax slice" role="img" aria-label="貓咪老闆站在數學街上，兩旁是紅白遮雨棚的小店">
+<circle cx="610" cy="62" r="34" fill="#ffe07a"/><g fill="#fff" opacity=".9"><path d="M110 76q4-24 28-20 10-20 32-8 22-4 22 28zM430 58q4-18 22-16 10-16 28-6 18-2 18 22z"/></g>
+<path d="M-900 250Q-500 130-160 220T360 190t420 20 840 20v140H-900z" fill="#7cc06a"/><path d="M-900 270Q-300 200 80 250t640-10 900 20v110H-900z" fill="#5fa84e"/>
+${[[-330,'#f4b942',7],[-150,'#79b8de',3],[30,'#f29a86',8],[500,'#79b8de',13],[680,'#f4b942',18],[860,'#f29a86',5]].map(([x,c,k])=>`<path d="M${x} 130h160v180H${x}z" fill="${c}"/><path d="M${x+134} 130h26v180h-26z" fill="#0002"/><path d="M${x+16} 212h86v66H${x+16}z" fill="#fff8e6"/><svg x="${x+28}" y="214" width="62" height="62" viewBox="0 0 100 100">${ITEM[k][1]}</svg><path d="M${x+114} 212h34v98h-34z" fill="#7b3f17"/><path d="M${x-8} 116h176v16H${x-8}z" fill="#9c5726"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${x-8+i*22} 160h22v32a11 10 0 0 1-22 0z" fill="${i%2?'#fff':'#d23c2b'}"/>`).join('')}`).join('')}
+<path d="M-900 306h2520v60H-900z" fill="#e2c48e"/><path d="M-900 306h2520v8H-900z" fill="#c9a566"/>
+<svg x="252" y="128" width="216" height="213" viewBox="0 0 140 138">${catG('happy')}</svg></svg>`;
+
+const badge=l=>P.cnt[l.id]?svg(STICK(l.st)[1],'已得到貼紙','got'):'';
+const V={
+home(){const g=GRADES[P.g],c=coinP(),cs=c.stars||{},won=[...Array(23).keys()].filter(i=>cs[i]===3);
+ return scene()+`<main><div class="intro"><div><h1>貓咪數學街</h1><p>選一間店，進去玩數學</p></div></div>
+ <div class="tabs">${GRADES.map((x,i)=>`<button data-a="grade:${i}" aria-pressed="${P.g===i}">${x.n}</button>`).join('')}</div>
+ <div class="tiles">${g.units.map(([id,n],i)=>{const L=UNITS[id],coin=id==='g1b-7',on=L||coin,k=L?L.filter(l=>P.cnt[l.id]).length:0;return`<button class="shop" data-a="unit:${id}" ${on?'':'disabled'}><span class="pic">${UPIC[id]}</span><span>${i+1}. ${n}<br><small>${coin?`貼紙 ${won.length} / 23`:L?`貼紙 ${k} / ${L.length}`:'準備中'}</small></span>${L&&k===L.length?svg(ITEM[15][1],'全部完成','got'):''}</button>`}).join('')}</div>
+ <h2>我的貼紙</h2><p>玩完一關送一張，再玩再送。點貼紙聽名字</p><p>一共收集了 ${ALL().filter(l=>P.cnt[l.id]).length+won.length} 種</p>
+ <div class="stick">${g.units.flatMap(([id])=>UNITS[id]||[]).map(l=>`<button data-a="stick:${l.id}" class="${P.cnt[l.id]?'':'no'}">${svg(STICK(l.st)[1],STICK(l.st)[0])}${P.cnt[l.id]?`<em>${P.cnt[l.id]} 張</em>`:''}</button>`).join('')}${won.map(i=>`<button data-a="coinst:${i}">${svg(ITEM[i][1],ITEM[i][0])}<em>${(c.cnt||{})[i]||1} 張</em></button>`).join('')}</div>
+ <details id="adult"><summary>給大人看：學習狀況與設定</summary><div><p>第一次就答對的比例</p>${ALL().filter(l=>P.stat[l.id]).map(l=>{const[a,b]=P.stat[l.id];return`<div class="bar"><span>${uname(l.id.split('-').slice(0,2).join('-')).slice(0,4)}：${l.n}</span><span><u style="width:${a/b*100}%"></u></span><span>${a} / ${b} 題</span></div>`}).join('')||'<p>玩過的關卡會顯示在這裡。</p>'}<p>錢幣單元的紀錄，請到「錢幣」裡面看。</p>
+ <div class="row" style="margin-top:14px"><button class="btn plain" data-a="mute">聲音：${P.mute?'關':'開'}</button>${tts?'<button class="btn plain" data-a="test">試聽語音</button>':'<span>這台裝置不支援語音</span>'}<button class="btn plain" data-a="wipe">${wipe?'確定清除？再按一次':'清除紀錄（不含錢幣）'}</button></div></div></details></main>`},
+unit(){const L=UNITS[S.u];return`<main><div class="top"><button class="btn plain" data-a="home" aria-label="回首頁">${ic('home')}</button><h2>${uname(S.u)}</h2></div>
+ <div class="tiles">${L.map((l,i)=>`<button data-a="start:${S.u}:${i}"><span class="pic">${l.pic}</span>${l.n}${badge(l)}</button>`).join('')}</div></main>`},
+play(){const q=S.q[S.i],done=S.fb&&S.fb.done;let b='';
+ if(q.objs)b+=`<div class="stage objs" style="--c:${Math.min(5,q.objs.n||9)}">${rng(0,(q.objs.list?q.objs.list.length:q.objs.n)-1).map(i=>`<button data-a="cnt:${i}" class="${S.m.includes(i)?'on':''}" aria-label="做記號">${objOf(q.objs.list?q.objs.list[i]:q.objs.k)}</button>`).join('')}</div>`;
+ if(q.stage)b+=`<div class="stage">${q.stage}</div>`;
+ if(q.t==='pick')b+=`<div class="opts" style="--k:${q.cols||2}">${q.opts.map((o,i)=>{const b=`<button data-a="pick:${i}" ${done||S.bad.includes(i)?'disabled':''} class="${done&&o.ok?'good':S.bad.includes(i)?'bad':''}">${o.h}</button>`;return o.v?`<div class="talk ${(q.cols||2)>1?'under':''}">${b}<button data-a="hear:${i}" aria-label="聽這個選項">${ic('say')}</button></div>`:b}).join('')}</div>`;
+ if(q.t==='order')b+=`<div class="opts order" style="--k:${q.cols||2}">${q.opts.map((o,i)=>`<button data-a="ord:${i}" ${done||S.m.includes(i)?'disabled':''} class="${S.m.includes(i)?'good':''}">${o.h}${S.m.includes(i)?`<b>${S.m.indexOf(i)+1}</b>`:''}</button>`).join('')}</div>`;
+ if(q.t==='mark')b+=(q.pre||'')+`<div class="${q.grid?'cells':'line'}" style="--n:${q.grid||q.cells.length}">${q.cells.map((c,i)=>c===''?'<span></span>':`<button data-a="mark:${i}" ${done?'disabled':''} class="${done&&q.need.includes(i)?'good':S.m.includes(i)?'on':''}">${c}</button>`).join('')}</div>${q.one||done?'':ok(S.m.length)}`;
+ if(q.t==='put')b+=`${q.ruler||''}<div class="${q.ruler?'ruler':'plate'}"><div class="${q.ruler?'':'objs'}">${rng(0,S.c-1).map(i=>`<button data-a="less" ${done?'disabled':''} class="${i===S.c-1&&S.nw?'new':''}" aria-label="拿回來">${objOf(q.k)}</button>`).join('')||'<span class="dim" style="grid-column:1/-1;text-align:center">盤子是空的</span>'}</div></div>${done?'':`<div class="ctl"><button class="addb" data-a="more" aria-label="放一個">${objOf(q.k)}</button><button class="btn" data-a="check" ${S.c?'':'disabled'}>${ic('ok')}我好了</button></div><p class="dim" style="text-align:center;margin-top:8px">點大圖放一個，點盤子裡的拿回來</p>`}`;
+ if(q.t==='build')b+=`<div class="plate"><div class="tens">${S.m.map((v,i)=>`<button data-a="unb:${i}" ${done?'disabled':''} aria-label="拿回來">${block(v)}</button>`).join('')||'<span class="dim">盤子是空的</span>'}</div></div>${done?'':`<div class="ctl">${[10,1].map(v=>`<button class="addb" data-a="bld:${v}" aria-label="放一個${v}">${block(v)}</button>`).join('')}<button class="btn" data-a="check" ${S.m.length?'':'disabled'}>${ic('ok')}我好了</button></div>`}`;
+ if(q.t==='dial')b+=`<div class="stage big">${clock(S.c)}</div>${done?'':`<div class="ctl"><button class="btn alt" data-a="turn:-1" aria-label="往回轉"><span style="display:inline-block;transform:scaleX(-1)">${ic('again')}</span></button><button class="btn alt" data-a="turn:1" aria-label="往前轉">${ic('again')}</button><button class="btn" data-a="check">${ic('ok')}我好了</button></div>`}`;
+ if(q.t==='split'){const side=r=>`<div class="plate"><div class="objs">${rng(0,q.n-1).filter(i=>S.m.includes(i)===r).map(i=>`<button data-a="mark:${i}" ${done?'disabled':''} aria-label="移到另一盤">${objOf(q.k)}</button>`).join('')}</div></div>`;b+=`<div class="two">${side(false)}${side(true)}</div>${done?'':ok(S.m.length)}`}
+ return`<main><div class="top"><button class="btn plain" data-a="unit:${S.u}" aria-label="離開">${ic('home')}</button><div class="dots" role="img" aria-label="第 ${S.i+1} 題，共 ${S.q.length} 題">${S.q.map((_,i)=>`<i class="${i<S.i||(i===S.i&&done)?'y':i===S.i?'c':''}"></i>`).join('')}</div></div>
+ <div class="ask"><button class="catb" data-a="say" aria-label="再聽一次題目">${cat(S.fb?(S.fb.good?'happy':'oops'):'')}</button><div class="bub"><h2>${q.say}</h2><button class="btn alt" data-a="say">${ic('say')}再聽一次</button></div></div>
+ <div class="card">${b}</div>${S.fb?`<div class="fb ${S.fb.good?'':'no'}" id="fb"><h2>${S.fb.h}</h2><p>${S.fb.p}</p>${done?`<button class="btn" data-a="next" style="margin-top:10px">${ic('go')}${S.i+1<S.q.length?'下一題':'拿貼紙'}</button>`:''}</div>`:''}</main>`},
+end(){const l=UNITS[S.u][S.l],s=STICK(l.st),more=S.l+1<UNITS[S.u].length;return`<main><div class="card end">${cat('happy')}<h1>全部完成！</h1><p>第一次就答對 ${S.first} 題，一共 ${S.q.length} 題</p>${svg(s[1],s[0],'prize')}<p>得到「${s[0]}」貼紙，現在有 ${P.cnt[l.id]} 張</p>
+ <div class="row">${more?`<button class="btn" data-a="start:${S.u}:${S.l+1}">${ic('go')}下一關</button>`:''}<button class="btn alt" data-a="start:${S.u}:${S.l}">${ic('again')}再玩一次</button><button class="btn plain" data-a="unit:${S.u}">${ic('home')}回去</button></div></div></main>`},
+coins(){return''}
+};
+const ok=on=>`<div class="ctl"><button class="btn" data-a="check" ${on?'':'disabled'}>${ic('ok')}我好了</button></div>`;
+
+const app=document.getElementById('app');
+const draw=()=>{const a=document.activeElement?.dataset?.a,o=document.getElementById('adult')?.open;app.innerHTML=V[S.v]();const d=document.getElementById('adult');if(d&&o)d.open=true;S.nw=0;if(a)app.querySelector(`[data-a="${a}"]:not(:disabled)`)?.focus({preventScroll:true});
+ const on=S.v==='coins',c=document.getElementById('coins');document.getElementById('css-app').media=on?'not all':'all';document.getElementById('css-coins').media=on?'all':'not all';
+ if(on){if(!c.firstChild)COINS.mount(c,()=>A.home(),S.c)}else c.innerHTML=''};
+const go=()=>{draw();scrollTo(0,0)};
+const fresh=()=>{S.tries=0;S.bad=[];S.m=[];S.c=0;S.fb=null};
+const judge=(good,tip)=>{const q=S.q[S.i];S.tries++;if(S.tries===1){const s=P.stat[S.id]||[0,0];P.stat[S.id]=[s[0]+(good?1:0),s[1]+1];if(good)S.first++}
+ S.fb=good?{good:1,done:1,h:'答對了！'+one(['好棒！','真厲害！','太好了！']),p:q.why+'。'}:{h:'再試試看',p:S.tries>1&&q.tip2?q.tip2:tip||q.tip};
+ good?beep(660,880,1100):beep(440);save();draw();document.getElementById('fb').scrollIntoView({block:'nearest'});tell(S.fb.h+(good?'':'！')+S.fb.p)};
+const busy=()=>S.fb&&S.fb.done;
+const A={
+ home(){S={v:'home'};try{speechSynthesis.cancel()}catch(e){}go()},
+ grade(i){P.g=+i;save();draw();tell(GRADES[P.g].n)},
+ unit(id){if(id==='g1b-7')S={v:'coins'};else S={v:'unit',u:id};go();tell(id==='g1b-7'?'錢幣':uname(id)+'。選一關來玩吧！')},
+ start(u,l){const L=UNITS[u][+l];S={v:'play',u,l:+l,id:L.id,q:L.make(),i:0,first:0};fresh();go();tell(L.n+'。'+S.q[0].say)},
+ say(){speak(S.q[S.i].say)},
+ hear(i){speak(S.q[S.i].opts[+i].v)},
+ bld(v){if(busy()||S.m.length>=24)return;S.m.push(+v);S.m.sort((a,b)=>b-a);S.fb=null;beep(520);draw()},
+ unb(i){if(busy())return;S.m.splice(+i,1);S.fb=null;beep(400);draw()},
+ turn(d){if(busy())return;S.c=(S.c+ +d*(S.q[S.i].half?1:2)+24)%24;S.fb=null;beep(520);draw()},
+ cnt(i){i=+i;S.m=S.m.includes(i)?S.m.filter(x=>x!==i):[...S.m,i];beep(520);draw()},
+ pick(i){if(busy())return;const o=S.q[S.i].opts[i=+i];if(!o.ok)S.bad.push(i);judge(o.ok,o.tip)},
+ ord(i){if(busy())return;const q=S.q[S.i];i=+i;if(q.opts[i].r!==S.m.length)return judge(false);S.m.push(i);S.fb=null;if(S.m.length===q.opts.length)return judge(true);beep(520+S.m.length*80);draw()},
+ mark(i){if(busy())return;const q=S.q[S.i];i=+i;if(q.one)return judge(q.need[0]===i);S.m=S.m.includes(i)?S.m.filter(x=>x!==i):[...S.m,i];S.fb=null;beep(520);draw()},
+ more(){if(busy()||S.c>=12)return;S.c++;S.nw=1;S.fb=null;beep(520);draw()},
+ less(){if(busy())return;S.c--;S.fb=null;beep(400);draw()},
+ check(){const q=S.q[S.i];if(q.t==='put')return judge(S.c===q.n,S.c<q.n?'還不夠，再放一些。':'太多了，拿一些回來。');
+ if(q.t==='build'){const s=S.m.reduce((a,b)=>a+b,0);return judge(s===q.n&&S.m.length===Math.floor(q.n/10)+q.n%10,s===q.n?'數量對了！如果有10個方塊，可以換成1條。':s<q.n?'還不夠，再放一些。':'太多了，拿一些回來。')}
+  if(q.t==='dial')return judge(S.c===q.want);
+  if(q.t==='split')return judge(S.m.length===q.want,S.m.length<q.want?'右邊還不夠，再分一些過去。':'右邊太多了，點一下拿回左邊。');
+  judge([...S.m].sort((a,b)=>a-b).join()===q.need.join())},
+ next(){if(S.i+1<S.q.length){S.i++;fresh();go();return tell(S.q[S.i].say)}
+  const L=UNITS[S.u],had=L.every(l=>P.cnt[l.id]);P.cnt[S.id]=(P.cnt[S.id]||0)+1;save();S.v='end';beep(523,659,784,1047);go();
+  tell(`全部完成！送你一張${STICK(L[S.l].st)[0]}貼紙！`+(!had&&L.every(l=>P.cnt[l.id])?`${uname(S.u)}全部完成了，再送你一頂皇冠！`:''))},
+ stick(id){const l=ALL().find(x=>x.id===id),e=app.querySelector(`[data-a="stick:${id}"]`),n=P.cnt[id];e.classList.remove('hop');void e.offsetWidth;if(n)e.classList.add('hop');beep(n?880:400);tell(n?`${STICK(l.st)[0]}！你有${n}張。`:`這張是${STICK(l.st)[0]}。玩完${uname(id.split('-').slice(0,2).join('-'))}的「${l.n}」，就送你。`)},
+ coinst(i){const e=app.querySelector(`[data-a="coinst:${i}"]`);e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop');beep(880);tell(ITEM[i][0]+`！你有${(coinP().cnt||{})[i]||1}張。`)},
+ mute(){P.mute=!P.mute;save();beep(660);draw()},test(){speak('你好，我是貓咪老闆。我們來玩數學吧！')},
+ wipe(){if(!wipe){wipe=true;return draw()}wipe=false;P={cnt:{},stat:{},g:P.g,mute:P.mute};save();draw()}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[f,...x]=b.dataset.a.split(':');if(f!=='wipe')wipe=false;A[f](...x)});
+const start=d=>{if(d?.S&&V[d.S.v]&&(!d.S.u||UNITS[d.S.u]))S=d.S;draw()};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({S:S.v==='coins'?{v:'coins',c:COINS.state()}:S}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+<script>
+/* 離線外殼：註冊快取、告訴大人現在能不能離線。遊戲本身不知道有這一段。 */
+{
+const V='3954a46f',bar=document.getElementById('net'),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const show=(t,b,f)=>{bar.hidden=false;bar.replaceChildren(Object.assign(document.createElement('span'),{textContent:t}));if(b)bar.append(Object.assign(document.createElement('button'),{textContent:b,onclick:f}))};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* 真的去看檔案在不在手機裡，不是只看有沒有註冊 */
+const saved=async()=>{const n='math-street-'+V;if(!await caches.has(n))return false;const c=await caches.open(n);return(await Promise.all(['index.html','huninn.woff2'].map(f=>c.match(new URL(f,location).href)))).every(Boolean)};
+const ready=()=>{if(!app)return show('下載好了。請按 Safari 的分享鈕，選「加入主畫面」，再從主畫面打開一次');
+ if(get('math-street-seen')!==V)show('可以離線玩了！版本 '+V,'知道了',()=>{set('math-street-seen',V);bar.hidden=true});else bar.hidden=true};
+const bad=()=>show('離線檔還沒下載完成。請連上網路，再重新打開');
+if(!('serviceWorker'in navigator))show('這個網址不能離線使用，請用 https 網址，以 Safari 打開');
+else(async()=>{
+ const had=!!navigator.serviceWorker.controller;
+ if(await saved())ready();else show('正在下載離線檔，請先不要關網路');
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)show('有新版本了','更新',()=>location.reload())});
+ try{const r=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;
+  for(let i=0;i<40&&!await saved();i++)await new Promise(f=>setTimeout(f,500));
+  if(!had)await saved()?ready():bad();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});
+ }catch(e){if(!await saved())bad()}
+ navigator.storage?.persist?.().catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
