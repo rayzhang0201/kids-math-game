@@ -18,6 +18,12 @@ class Q(http.server.SimpleHTTPRequestHandler):
 def serve(port=0):
     s=http.server.ThreadingHTTPServer(('127.0.0.1',port),Q);threading.Thread(target=s.serve_forever,daemon=True).start();return s
 s=serve();port=s.server_port;url=f'http://127.0.0.1:{port}/ios-offline/'
+def enter(g):
+    # 第一次要建立角色，之後選第一個
+    g.wait_for_selector('#uok, #people button')
+    if g.locator('#uok').count():g.fill('#uname','測試');g.click('#uok')
+    else:g.click('#people button:nth-child(1)')
+    g.wait_for_selector('.tabs')
 with sync_playwright() as p:
     ctx=p.chromium.launch_persistent_context(tempfile.mkdtemp(),viewport={'width':390,'height':844});errs=[];ext=[]
     ctx.on('request',lambda r:None if r.url.startswith(url) or r.url.startswith('data:') else ext.append(r.url))
@@ -40,7 +46,7 @@ with sync_playwright() as p:
     x=b2.new_context().new_page();os.rename(site+'/icon-512.png',site+'/x');x.goto(url);x.wait_for_function("document.getElementById('net').textContent.includes('下載好了')");os.rename(site+'/x',site+'/icon-512.png');print('少圖示仍可離線');b2.close()
     if len(sys.argv)>1:g.screenshot(path=sys.argv[1]+'/off1.png')
     g.close();s.shutdown();s.server_close();ctx.set_offline(True)
-    g=ctx.new_page();g.on('pageerror',lambda e:errs.append(str(e)));g.goto(url);c=lambda a:g.click(f'[data-a="{a}"]')
+    g=ctx.new_page();g.on('pageerror',lambda e:errs.append(str(e)));g.goto(url);enter(g);c=lambda a:g.click(f'[data-a="{a}"]')
     assert g.evaluate("document.fonts.load('20px Huninn','數').then(f=>f.length)")==1,'字型沒載入'
     n=0
     for k,u in enumerate(['a','b']):
@@ -52,11 +58,11 @@ with sync_playwright() as p:
                 c(f'start:{i}:0');assert g.inner_text('.bub h2');c('unit:'+i);c('home')
             n+=1
     print('斷網後可以玩的單元',n)
-    g.evaluate("localStorage.setItem('math-street-v1',JSON.stringify({g:0,cnt:{'g1a-1-1':3}}))");g.close();g=ctx.new_page();g.goto(url);assert '3 張' in g.inner_text('.stick');print('紀錄保留')
+    g.evaluate("localStorage.setItem(USERS.key(),JSON.stringify({g:0,cnt:{'g1a-1-1':3}}))");g.close();g=ctx.new_page();g.goto(url);enter(g);assert '3 張' in g.inner_text('.stick');print('紀錄保留')
     if len(sys.argv)>1:g.wait_for_timeout(300);g.screenshot(path=sys.argv[1]+'/off2.png')
     g.close()
     for f in('index.html','sw.js'):
         v=open('ios-offline/sw.js').read().split("math-street-")[1][:8];t=open(f'{site}/{f}').read().replace(v,'newver01');open(f'{site}/{f}','w').write(t)
-    ctx.set_offline(False);s=serve(port);g=ctx.new_page();g.goto(url);g.wait_for_function("document.getElementById('net').textContent.includes('有新版本')");g.click('#net button');g.wait_for_function("document.getElementById('net').textContent.includes('下載好了')")
+    ctx.set_offline(False);s=serve(port);g=ctx.new_page();g.goto(url);g.wait_for_function("document.getElementById('net').textContent.includes('有新版本')");g.click('#net button');g.wait_for_function("document.getElementById('net').textContent.includes('下載好了')");enter(g)
     assert g.evaluate("caches.keys().then(k=>k.join())")=='math-street-newver01' and '3 張' in g.inner_text('.stick');print('更新正常，紀錄還在')
     print('錯誤',errs,'連到外面',ext)

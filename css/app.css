@@ -85,3 +85,20 @@ details{background:var(--deep);border-radius:18px;padding:4px 18px}summary{min-h
 .talk.under>button:first-child{padding:10px 6px 62px;min-height:140px}.talk.under>button+button{right:auto;left:50%;top:auto;bottom:8px;translate:-50% 0}
 .ruler .dim{visibility:hidden}
 .opts .frames{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px}.opts .frames .frame{gap:2px}.opts .frames .frame span{border-width:1px;border-radius:5px;padding:1px}
+
+/* 角色 */
+.av{display:block;border-radius:50%;overflow:hidden;aspect-ratio:1}.av svg,.av img,#pv svg,#foods svg{display:block;width:100%;height:100%}
+.ln{width:1.4em;height:1.4em;vertical-align:-.35em;margin-right:.3em;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+#me{display:flex;align-items:center;gap:10px;background:var(--deep);border-radius:40px;padding:5px 18px 5px 5px;max-width:100%}#me .av{width:58px;flex:none}#me b{font-weight:400;font-size:20px;overflow-wrap:anywhere;text-align:left;line-height:1.2}
+#users .top{justify-content:space-between;margin-bottom:20px}#users h1{flex:1;font-size:34px}#users [aria-label="回到角色"] .ln{margin:0}
+#people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+#people button{display:grid;justify-items:center;align-content:start;gap:4px;padding:16px 8px 12px;background:var(--card);color:var(--ink);border-radius:24px;box-shadow:0 5px 0 var(--deep)}
+#people .av{width:min(112px,76%)}.add{background:var(--soft);display:grid;place-items:center}.av.add .ln{width:50%;height:50%;margin:0}
+#people b{font-weight:400;font-size:22px;line-height:1.3;max-width:100%;overflow-wrap:anywhere}#people small{font-size:15px;color:var(--dim)}
+#uform{max-width:480px;margin:auto;display:grid;gap:14px}#uform label{display:grid;gap:4px}#uform p{text-align:center}
+#pv{width:150px;height:150px;margin:0 auto;border-radius:50%;overflow:hidden;border:6px solid var(--yolk);background:#fff;touch-action:none}#pv canvas{display:block;width:100%;height:100%}
+#crop{text-align:center;font-size:15px}#uform #crop[hidden]{display:none}#zoom{width:100%;height:44px;accent-color:var(--red);margin:0}
+#uform #pick{position:relative;justify-self:center;display:flex;align-items:center;gap:0;min-height:52px;cursor:pointer}#photo{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:0}#pick:focus-within{outline:4px solid var(--yolk);outline-offset:3px}
+#foods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#foods button{aspect-ratio:1;border-radius:50%;overflow:hidden;padding:0;border:4px solid #0000}#foods button[aria-pressed=true]{border-color:var(--red)}
+#uname{font:inherit;font-size:22px;color:var(--ink);background:var(--soft);width:100%;min-height:54px;border:0;border-radius:16px;padding:0 16px;-webkit-user-select:text;user-select:text}#uname:focus{outline:4px solid var(--yolk)}#uname::placeholder{color:var(--dim)}
+#umsg{color:var(--red)}#umsg:empty{display:none}.kill{background:none;text-decoration:underline}#sure{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}#sure p{flex-basis:100%}#sure[hidden],.kill[hidden]{display:none}

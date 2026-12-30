@@ -20,7 +20,7 @@ with sync_playwright() as p:
     g.on('pageerror',lambda e:errs.append(str(e)))
     g.route('**/fonts.googleapis.com/**',lambda r:r.abort())
     g.add_init_script("window.T=[];SpeechSynthesis.prototype.speak=function(u){T.push(u.text)}")
-    g.goto(url);r=g.evaluate(GEN);print('題目檢查',r['bad'] or '全部正確');print('首題變化最少',sorted((v[0],k) for k,v in r['out'].items())[:6],'同關重複',{k:v[1] for k,v in r['out'].items() if v[1]})
+    g.goto(url);g.fill('#uname','測試');g.click('#uok');r=g.evaluate(GEN);print('題目檢查',r['bad'] or '全部正確');print('首題變化最少',sorted((v[0],k) for k,v in r['out'].items())[:6],'同關重複',{k:v[1] for k,v in r['out'].items() if v[1]})
     c=lambda a:g.click(f'[data-a="{a}"]')
     miss=g.evaluate("GRADES.flatMap(g=>g.units).map(u=>u[0]).filter(i=>!UNITS[i])");print('未完成單元',miss)
     st=g.evaluate("Object.values(UNITS).flat().map(l=>[l.st,STICK(l.st)[0]])");assert len({a for a,_ in st})==len(st) and len({b for _,b in st})==len(st);print('貼紙',len(st))

@@ -119,10 +119,10 @@ const make=l=>{
  return shuf(['count','up','down','pay','swap','count','down','pay','change','change'].map((k,j)=>({...G[k](j<5?R(1,2):R(3,4),p[j%5],s[j%8]),k,sumOn:0})))};
 
 /* 狀態 */
-const KEY='kam-a-tiam-v1';let P={stars:{},pts:0,best:0,stat:{},all:false,mute:false,kid:true};
-try{P={...P,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+let KEY='kam-a-tiam-v1',P;/* 有角色時，mount 會給該角色自己的 KEY */
+const load=()=>{P={stars:{},pts:0,best:0,stat:{},all:false,mute:false,kid:true};try{P={...P,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}if(P.mode==null)P.mode=P.kid?0:2};load();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
-if(P.mode==null)P.mode=P.kid?0:2;const RNG=[[7,16],[16,23],[0,7]],MODE=['幼兒模式','中階模式','闖關模式'],mid=()=>S.lv>15;
+const RNG=[[7,16],[16,23],[0,7]],MODE=['幼兒模式','中階模式','闖關模式'],mid=()=>S.lv>15;
 let S={v:'home'},fresh=-1,wipe=false;
 const open=l=>l>6||P.all||l===0||(P.stars[l-1]||0)>0;
 const title=()=>P.pts>=450?'換錢大王':P.pts>=250?'小店長':P.pts>=100?'小店員':'小學徒';
@@ -209,5 +209,5 @@ const A={
  wipe(){if(!wipe){wipe=true;return draw()}wipe=false;P={stars:{},cnt:{},pts:0,best:0,stat:{},all:false,mute:P.mute,mode:P.mode};save();draw()}
 };
 /* 掛到畫面上。home：按「回數學街」要做的事，單獨執行時不給；d：上次的遊戲狀態 */
-self.COINS={state:()=>S,mount(el,home,d){app=el;onHome=home||null;S=d?{cnt:[],...d}:{v:'home'};if(!el.dataset.coins){el.dataset.coins=1;el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[f,...x]=b.dataset.a.split(':');if(f!=='wipe')wipe=false;A[f](...x)});}go()}};
+self.COINS={state:()=>S,mount(el,home,d,key){app=el;if(key)KEY=key;load();onHome=home||null;S=d?{cnt:[],...d}:{v:'home'};if(!el.dataset.coins){el.dataset.coins=1;el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[f,...x]=b.dataset.a.split(':');if(f!=='wipe')wipe=false;A[f](...x)});}go()}};
 }

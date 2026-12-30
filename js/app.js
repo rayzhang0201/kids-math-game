@@ -1,9 +1,9 @@
 /* 畫面與流程。題目型別：pick 選一個、put 放剛好、mark 點出來、order 依序點、split 分兩盤、build 用十和一湊數、dial 撥時鐘 */
 {
-const KEY='math-street-v1',COIN='kam-a-tiam-v1';let P={cnt:{},stat:{},g:0,mute:false};
-try{P={...P,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
-const coinP=()=>{try{return JSON.parse(localStorage.getItem(COIN)||'{}')}catch(e){return{}}};
+/* P：現在這個角色的紀錄 */
+let P;const load=()=>{P={cnt:{},stat:{},g:0,mute:false,...(USERS.me()&&USERS.rd(USERS.key()))}};load();
+const save=()=>{if(USERS.me())USERS.wr(USERS.key(),P)};
+const coinP=()=>USERS.me()&&USERS.rd(USERS.coinKey())||{};
 const beep=(...f)=>P.mute||tone(...f),tell=t=>P.mute||speak(t);
 const ALL=()=>GRADES.flatMap(g=>g.units).flatMap(([id])=>UNITS[id]||[]);
 const uname=id=>GRADES.flatMap(g=>g.units).find(x=>x[0]===id)[1];
@@ -20,12 +20,12 @@ ${[[-330,'#f4b942',7],[-150,'#79b8de',3],[30,'#f29a86',8],[500,'#79b8de',13],[68
 const badge=l=>P.cnt[l.id]?svg(STICK(l.st)[1],'已得到貼紙','got'):'';
 const V={
 home(){const g=GRADES[P.g],c=coinP(),cs=c.stars||{},won=[...Array(23).keys()].filter(i=>cs[i]===3);
- return scene()+`<main><div class="intro"><div><h1>貓咪數學街</h1><p>選一間店，進去玩數學</p></div></div>
+ return scene()+`<main><div class="intro"><div><h1>貓咪數學街</h1><p>選一間店，進去玩數學</p></div><button id="me" data-a="who" aria-label="換人玩"><span class="av">${USERS.avatar(USERS.me().av)}</span><b>${USERS.esc(USERS.me().name)}</b></button></div>
  <div class="tabs">${GRADES.map((x,i)=>`<button data-a="grade:${i}" aria-pressed="${P.g===i}">${x.n}</button>`).join('')}</div>
  <div class="tiles">${g.units.map(([id,n],i)=>{const L=UNITS[id],coin=id==='g1b-7',on=L||coin,k=L?L.filter(l=>P.cnt[l.id]).length:0;return`<button class="shop" data-a="unit:${id}" ${on?'':'disabled'}><span class="pic">${UPIC[id]}</span><span>${i+1}. ${n}<br><small>${coin?`貼紙 ${won.length} / 23`:L?`貼紙 ${k} / ${L.length}`:'準備中'}</small></span>${L&&k===L.length?svg(ITEM[15][1],'全部完成','got'):''}</button>`}).join('')}</div>
  <h2>我的貼紙</h2><p>玩完一關送一張，再玩再送。點貼紙聽名字</p><p>一共收集了 ${ALL().filter(l=>P.cnt[l.id]).length+won.length} 種</p>
  <div class="stick">${g.units.flatMap(([id])=>UNITS[id]||[]).map(l=>`<button data-a="stick:${l.id}" class="${P.cnt[l.id]?'':'no'}">${svg(STICK(l.st)[1],STICK(l.st)[0])}${P.cnt[l.id]?`<em>${P.cnt[l.id]} 張</em>`:''}</button>`).join('')}${won.map(i=>`<button data-a="coinst:${i}">${svg(ITEM[i][1],ITEM[i][0])}<em>${(c.cnt||{})[i]||1} 張</em></button>`).join('')}</div>
- <details id="adult"><summary>給大人看：學習狀況與設定</summary><div><p>第一次就答對的比例</p>${ALL().filter(l=>P.stat[l.id]).map(l=>{const[a,b]=P.stat[l.id];return`<div class="bar"><span>${uname(l.id.split('-').slice(0,2).join('-')).slice(0,4)}：${l.n}</span><span><u style="width:${a/b*100}%"></u></span><span>${a} / ${b} 題</span></div>`}).join('')||'<p>玩過的關卡會顯示在這裡。</p>'}<p>錢幣單元的紀錄，請到「錢幣」裡面看。</p>
+ <details id="adult"><summary>給大人看：學習狀況與設定</summary><div><p>${USERS.esc(USERS.me().name)}第一次就答對的比例</p>${ALL().filter(l=>P.stat[l.id]).map(l=>{const[a,b]=P.stat[l.id];return`<div class="bar"><span>${uname(l.id.split('-').slice(0,2).join('-')).slice(0,4)}：${l.n}</span><span><u style="width:${a/b*100}%"></u></span><span>${a} / ${b} 題</span></div>`}).join('')||'<p>玩過的關卡會顯示在這裡。</p>'}<p>錢幣單元的紀錄，請到「錢幣」裡面看。</p>
  <div class="row" style="margin-top:14px"><button class="btn plain" data-a="mute">聲音：${P.mute?'關':'開'}</button>${tts?'<button class="btn plain" data-a="test">試聽語音</button>':'<span>這台裝置不支援語音</span>'}<button class="btn plain" data-a="wipe">${wipe?'確定清除？再按一次':'清除紀錄（不含錢幣）'}</button></div></div></details></main>`},
 unit(){const L=UNITS[S.u];return`<main><div class="top"><button class="btn plain" data-a="home" aria-label="回首頁">${ic('home')}</button><h2>${uname(S.u)}</h2></div>
  <div class="tiles">${L.map((l,i)=>`<button data-a="start:${S.u}:${i}"><span class="pic">${l.pic}</span>${l.n}${badge(l)}</button>`).join('')}</div></main>`},
@@ -44,14 +44,15 @@ play(){const q=S.q[S.i],done=S.fb&&S.fb.done;let b='';
  <div class="card">${b}</div>${S.fb?`<div class="fb ${S.fb.good?'':'no'}" id="fb"><h2>${S.fb.h}</h2><p>${S.fb.p}</p>${done?`<button class="btn" data-a="next" style="margin-top:10px">${ic('go')}${S.i+1<S.q.length?'下一題':'拿貼紙'}</button>`:''}</div>`:''}</main>`},
 end(){const l=UNITS[S.u][S.l],s=STICK(l.st),more=S.l+1<UNITS[S.u].length;return`<main><div class="card end">${cat('happy')}<h1>全部完成！</h1><p>第一次就答對 ${S.first} 題，一共 ${S.q.length} 題</p>${svg(s[1],s[0],'prize')}<p>得到「${s[0]}」貼紙，現在有 ${P.cnt[l.id]} 張</p>
  <div class="row">${more?`<button class="btn" data-a="start:${S.u}:${S.l+1}">${ic('go')}下一關</button>`:''}<button class="btn alt" data-a="start:${S.u}:${S.l}">${ic('again')}再玩一次</button><button class="btn plain" data-a="unit:${S.u}">${ic('home')}回去</button></div></div></main>`},
-coins(){return''}
+coins(){return''},who(){return''}
 };
 const ok=on=>`<div class="ctl"><button class="btn" data-a="check" ${on?'':'disabled'}>${ic('ok')}我好了</button></div>`;
 
 const app=document.getElementById('app');
 const draw=()=>{const a=document.activeElement?.dataset?.a,o=document.getElementById('adult')?.open;app.innerHTML=V[S.v]();const d=document.getElementById('adult');if(d&&o)d.open=true;S.nw=0;if(a)app.querySelector(`[data-a="${a}"]:not(:disabled)`)?.focus({preventScroll:true});
- const on=S.v==='coins',c=document.getElementById('coins');document.getElementById('css-app').media=on?'not all':'all';document.getElementById('css-coins').media=on?'all':'not all';
- if(on){if(!c.firstChild)COINS.mount(c,()=>A.home(),S.c)}else c.innerHTML=''};
+ const on=S.v==='coins',w=document.getElementById('users'),c=document.getElementById('coins');document.getElementById('css-app').media=on?'not all':'all';document.getElementById('css-coins').media=on?'all':'not all';
+ if(on){if(!c.firstChild)COINS.mount(c,()=>A.home(),S.c,USERS.coinKey())}else c.innerHTML='';
+ if(S.v!=='who')w.innerHTML='';else if(!w.firstChild)USERS.mount(w,()=>{load();A.home()},S.d)};
 const go=()=>{draw();scrollTo(0,0)};
 const fresh=()=>{S.tries=0;S.bad=[];S.m=[];S.c=0;S.fb=null};
 const judge=(good,tip)=>{const q=S.q[S.i];S.tries++;if(S.tries===1){const s=P.stat[S.id]||[0,0];P.stat[S.id]=[s[0]+(good?1:0),s[1]+1];if(good)S.first++}
@@ -60,6 +61,7 @@ const judge=(good,tip)=>{const q=S.q[S.i];S.tries++;if(S.tries===1){const s=P.st
 const busy=()=>S.fb&&S.fb.done;
 const A={
  home(){S={v:'home'};try{speechSynthesis.cancel()}catch(e){}go()},
+ who(){S={v:'who'};go()},
  grade(i){P.g=+i;save();draw();tell(GRADES[P.g].n)},
  unit(id){if(id==='g1b-7')S={v:'coins'};else S={v:'unit',u:id};go();tell(id==='g1b-7'?'錢幣':uname(id)+'。選一關來玩吧！')},
  start(u,l){const L=UNITS[u][+l];S={v:'play',u,l:+l,id:L.id,q:L.make(),i:0,first:0};fresh();go();tell(L.n+'。'+S.q[0].say)},
@@ -88,7 +90,8 @@ const A={
  wipe(){if(!wipe){wipe=true;return draw()}wipe=false;P={cnt:{},stat:{},g:P.g,mute:P.mute};save();draw()}
 };
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[f,...x]=b.dataset.a.split(':');if(f!=='wipe')wipe=false;A[f](...x)});
-const start=d=>{if(d?.S&&V[d.S.v]&&(!d.S.u||UNITS[d.S.u]))S=d.S;draw()};
-const hot=self.claude?.hot;hot?.snapshot?.(()=>({S:S.v==='coins'?{v:'coins',c:COINS.state()}:S}));
+/* 打開時先問誰要玩；換新版而重新載入時，回到剛才的畫面 */
+const start=d=>{S=d?.S&&V[d.S.v]&&(!d.S.u||UNITS[d.S.u])&&(USERS.me()||d.S.v==='who')?d.S:{v:'who'};draw()};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({S:S.v==='coins'?{v:'coins',c:COINS.state()}:S.v==='who'?{v:'who',d:USERS.draft()}:S}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }

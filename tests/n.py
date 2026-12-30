@@ -1,10 +1,14 @@
 from playwright.sync_api import sync_playwright
 import re
+import http.server,threading
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(s,*a):pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),Q);threading.Thread(target=srv.serve_forever,daemon=True).start()
 with sync_playwright() as p:
     b=p.chromium.launch(); g=b.new_page(viewport={'width':390,'height':844}); errs=[]
     g.on('pageerror',lambda e:errs.append(str(e)))
     g.add_init_script("window.T=[];SpeechSynthesis.prototype.speak=function(u){T.push(u.text)};if(!localStorage.k){localStorage.k=1;localStorage.setItem('kam-a-tiam-v1',JSON.stringify({stars:{7:3},cnt:{7:2},pts:50,kid:true}))}")
-    g.goto('file://'+__import__('os').path.abspath('coins/index.html')+'',wait_until='domcontentloaded'); g.wait_for_timeout(500)
+    g.goto(f'http://127.0.0.1:{srv.server_port}/coins/index.html',wait_until='domcontentloaded'); g.wait_for_timeout(500)
     c=lambda a:g.click(f'[data-a="{a}"]')
     assert g.get_attribute('[data-a="mode:0"]','aria-pressed')=='true'; assert '2 張' in g.inner_text('[data-a="stick:7"]')
     c('mode:1')

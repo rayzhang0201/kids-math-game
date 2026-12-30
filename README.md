@@ -14,6 +14,7 @@
 - `js/units/index.js`：年級與單元目錄；`js/units/g1a-1.js` 等：一個單元一個檔
 - `js/coins.js`、`css/coins.css`：錢幣單元（原本的「換錢柑仔店」）；`coins/index.html` 可以單獨打開它
 - 不要用 iframe 放單元：正式網站上會卡在載入畫面
+- `js/users.js`：角色（名字、大頭貼、換人玩），做法和 snow-animal-puzzle 相同
 - `ios-offline/`：iPhone 離線版，安裝方法見裡面的 README
 - `tests/`：自動試玩
 
@@ -25,12 +26,22 @@
 - 點東西、放東西時**不唸數字**，避免孩子只聽答案、不自己數。
 - 選項有國字時，要給 `v`（語音），畫面會自動加上喇叭。
 - 每次題目隨機，同一關不重複。答錯不扣分，先提示再試。
-- 不要改掉存檔的名稱（`math-street-v1`、`kam-a-tiam-v1`）和關卡代號，否則孩子的貼紙會不見。
+- 不要改掉存檔的名稱和關卡代號，否則孩子的貼紙會不見。
+
+## 角色
+
+最多 12 個，全部存在這台裝置的瀏覽器，沒有 server，照片也不會上傳。
+
+- `math-street-v1-users`：角色清單（照片縮成 256×256）
+- `math-street-v1:<角色代號>`：一般單元的貼紙與紀錄
+- `kam-a-tiam-v1:<角色代號>`：錢幣單元的貼紙與紀錄
+- `math-street-v1`、`kam-a-tiam-v1`：加入角色功能前的紀錄，會轉給第一個建立的角色
 
 ## 測試
 
 ```
 python3 tests/street.py            # 整條街：檢查題目並玩完每一關
+python3 tests/users.py           # 角色、大頭貼、舊紀錄轉移
 python3 tests/n.py            # 錢幣單元（另有 k.py、rnd.py、z2.py）
 ```
 
