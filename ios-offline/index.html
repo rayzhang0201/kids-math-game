@@ -109,6 +109,8 @@ details{background:var(--deep);border-radius:18px;padding:4px 18px}summary{min-h
 #foods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#foods button{aspect-ratio:1;border-radius:50%;overflow:hidden;padding:0;border:4px solid #0000}#foods button[aria-pressed=true]{border-color:var(--red)}
 #uname{font:inherit;font-size:22px;color:var(--ink);background:var(--soft);width:100%;min-height:54px;border:0;border-radius:16px;padding:0 16px;-webkit-user-select:text;user-select:text}#uname:focus{outline:4px solid var(--yolk)}#uname::placeholder{color:var(--dim)}
 #umsg{color:var(--red)}#umsg:empty{display:none}.kill{background:none;text-decoration:underline}#sure{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}#sure p{flex-basis:100%}#sure[hidden],.kill[hidden]{display:none}
+/* 還沒拿到的貼紙：只看得到影子 */
+.prize.yet{background:var(--soft)!important}.prize.yet>*{filter:brightness(0);opacity:.28}
 </style>
 <style id="css-coins" media="not all">
 :root{color-scheme:light dark;--bg:light-dark(#0d7a75,#07393a);--deep:light-dark(#095c59,#042627);--card:light-dark(#fff,#12494a);--ink:light-dark(#17302f,#f2fbf9);--soft:light-dark(#e3f4f1,#0b3334);--red:#d23c2b;--yolk:#ffcb3d;--dim:light-dark(#47615f,#b5d3cf)}
@@ -168,6 +170,8 @@ button.m{transition:transform .12s}button.m:active{transform:scale(.92)}button.m
 .fb{position:sticky;bottom:10px;margin-top:14px;border-radius:22px;padding:16px;background:#fff;color:#17302f;border:5px solid var(--yolk);box-shadow:0 8px 0 #0003}.fb.no{border-color:#ff9c8e}.fb.hint{position:static}.fb .pile{min-height:0;margin:10px 0;justify-content:flex-start;gap:6px}.fb h2{font-size:22px}
 .end{text-align:center}.end .stars{justify-content:center}.end .stars svg{width:72px;height:72px}.end .big{font-size:56px;line-height:1.1}.end>svg{width:150px}.end .row{justify-content:center;margin-top:18px}
 .total{text-align:center;font-size:40px;line-height:1.1;margin-bottom:12px}
+/* 還沒拿到的貼紙：只看得到影子 */
+.prize.yet{background:var(--soft)!important}.prize.yet>*{filter:brightness(0);opacity:.28}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -910,7 +914,7 @@ home(){return scene()+`<main>${onHome?'<button class="btn alt" data-a="street" s
 ${P.mode<2?[[['入門',7,10],['再進一步',10,16]],[['學加法',16,19],['換錢和找錢',19,23]]][P.mode].map(([h,a,b])=>`<h2>${h}</h2><div class="tiles">${LV.slice(a,b).map((l,j)=>`<button data-a="start:${a+j}"><span class="pic">${PIC()[a+j-7]}</span>${l.n}${P.stars[a+j]?`<svg class="got" viewBox="0 0 100 100" role="img" aria-label="已完成">${ITEM[a+j][1]}</svg>`:''}</button>`).join('')}</div>`).join(''):''}
 <div id="levels">${LV.map((l,i)=>P.mode<2||i>6?'':`<button class="lv ${i===6?'final':''}" data-a="start:${i}" ${open(i)?'':'disabled'}><i>${i===6?'考':i+1}</i><span><b>${l.n}</b><span class="dim">${open(i)?l.d:'先過前一關'}${i===6&&P.best?`，最高 ${P.best} 分`:''}</span></span>${open(i)?stars(P.stars[i]||0):'未開放'}</button>`).join('')}</div>
 <div class="desk"><div><h2>自由換錢桌</h2><p>隨便換，看看總數會不會變</p></div><button class="btn alt" data-a="desk:${[10,50,100][P.mode]}">去換錢</button></div>
-<h2>我的貼紙</h2><p>${P.mode<2?'玩完一關送一張，再玩再送。點貼紙聽名字':'拿到 3 顆星，就送一張貼紙'}</p><div class="stick">${ITEM.map((t,i)=>(i<RNG[P.mode][0]||i>=RNG[P.mode][1])&&P.stars[i]!==3?'':`<button data-a="stick:${i}" class="${P.stars[i]===3?'':'no'}">${item(i)}${P.stars[i]===3?`<em>${(P.cnt||{})[i]||1} 張</em>`:''}</button>`).join('')}</div>
+<h2>我的貼紙</h2><p>${P.mode<2?'整關都沒有答錯，就送一張。點貼紙聽名字':'拿到 3 顆星，就送一張貼紙'}</p><div class="stick">${ITEM.map((t,i)=>(i<RNG[P.mode][0]||i>=RNG[P.mode][1])&&P.stars[i]!==3?'':`<button data-a="stick:${i}" class="${P.stars[i]===3?'':'no'}">${item(i)}${P.stars[i]===3?`<em>${(P.cnt||{})[i]||1} 張</em>`:''}</button>`).join('')}</div>
 <details id="adult"><summary>給大人看：學習狀況與設定</summary><div><p>第一次就答對的比例</p>${LV.slice(RNG[P.mode][0],RNG[P.mode][1]-1).map(l=>{const[a,b]=P.stat[l.k]||[0,0];return`<div class="bar"><span>${l.n}</span><span><u style="width:${b?a/b*100:0}%"></u></span><span>${b?a+' / '+b+' 題':'還沒玩'}</span></div>`}).join('')}
 <div class="row" style="margin-top:14px">${P.mode<2?'':`<button class="btn plain" data-a="all">${P.all?'恢復依序闖關':'開放全部關卡'}</button>`}<button class="btn plain" data-a="mute">聲音：${P.mute?'關':'開'}</button>${tts?'<button class="btn plain" data-a="test">試聽語音</button>':'<span>這台裝置不支援語音</span>'}<button class="btn plain" data-a="wipe">${wipe?'確定清除？再按一次':'清除紀錄'}</button></div></div></details></main>`},
 play(){const q=S.q[S.i],done=S.fb&&S.fb.done,F=S.lv===6;
@@ -926,10 +930,10 @@ play(){const q=S.q[S.i],done=S.fb&&S.fb.done,F=S.lv===6;
  <div class="card">${b}</div>
  ${S.fb?`<div class="fb ${S.fb.good?'':'no'} ${done?'':'hint'}" id="fb"><h2>${S.fb.h}</h2><p>${S.fb.p}</p>${done&&!S.fb.good||S.fb.demo?`<div class="pile">${pile(q.demo,.62)}</div>`:''}${done?`<button class="btn" data-a="next" style="margin-top:10px">${ic('go')}${S.i+1<S.q.length?'下一題':'看成績'}</button>`:''}</div>`:''}</main>`},
 end(){const F=S.lv===6,n=S.got,r=S.ok.filter(x=>x).length,miss=[...new Set(S.q.filter((q,i)=>!S.ok[i]).map(q=>LV.find(l=>l.k===q.k).n))];
- return`<main class="${kid()?'kid':''}"><div class="card end">${cat(n?'happy':'')}<h1>${n?(F?'測驗通過！':kid()?'全部完成！':'過關了！'):'差一點點'}</h1>${stars(n)}<p class="big">${S.pts} 分</p><p>${S.q.length} 題${kid()?`都完成了，第一次就答對 ${S.first} 題`:`答對 ${r} 題`}${n?'':`，答對 ${F?6:3} 題就過關`}</p>
- ${n===3?`<div style="margin-top:10px"><svg class="prize" viewBox="0 0 100 100" width="140" style="background:#095c59;border-radius:24px;padding:12px">${ITEM[S.lv][1]}</svg><p>得到「${ITEM[S.lv][0]}」貼紙</p></div>`:''}
+ return`<main class="${kid()?'kid':''}"><div class="card end">${cat(n?'happy':'')}<h1>${n<3&&(kid()||n)?'再接再厲！':n?(F?'測驗通過！':kid()?'全部完成！':'過關了！'):'差一點點'}</h1>${kid()&&!n?'':stars(n)}<p class="big">${S.pts} 分</p><p>${S.q.length} 題${kid()?`都完成了，第一次就答對 ${S.first} 題`:`答對 ${r} 題`}${n?(n<3?'，過關了':''):kid()?'':`，答對 ${F?6:3} 題就過關`}</p>
+ ${n===3?`<div style="margin-top:10px"><svg class="prize" viewBox="0 0 100 100" width="140" style="background:#095c59;border-radius:24px;padding:12px">${ITEM[S.lv][1]}</svg><p>得到「${ITEM[S.lv][0]}」貼紙</p></div>`:`<div style="margin-top:10px"><svg class="prize yet" viewBox="0 0 100 100" width="140" style="border-radius:24px;padding:12px">${ITEM[S.lv][1]}</svg><p>全部都答對，就能拿到這張貼紙</p></div>`}
  ${F&&miss.length?`<p style="margin-top:10px">可以再練習：${miss.join('、')}</p>`:''}
- <div class="row">${n&&![6,15,22].includes(S.lv)?`<button class="btn" data-a="start:${S.lv+1}">${ic('go')}下一關</button>`:''}<button class="btn alt" data-a="start:${S.lv}">${ic('again')}再玩一次</button><button class="btn plain" data-a="home">${ic('home')}回店裡</button></div></div></main>`},
+ <div class="row">${(n||kid())&&![6,15,22].includes(S.lv)?`<button class="btn" data-a="start:${S.lv+1}">${ic('go')}下一關</button>`:''}<button class="btn alt" ${n<3?'style="order:-1"':''} data-a="start:${S.lv}">${ic('again')}再玩一次</button><button class="btn plain" data-a="home">${ic('home')}回店裡</button></div></div></main>`},
 desk(){const D=S.d,c=v=>D.filter(x=>x===v).length,sp={5:[[1,5]],10:[[5,2],[1,10]],50:[[10,5],[5,10]],100:[[50,2],[10,10]]},v=S.sel==null?0:D[S.sel];
  const up=[[1,5,5],[5,2,10],[10,5,50],[50,2,100]].filter(([a,n])=>c(a)>=n);
  return`<main><div class="top"><button class="btn plain" data-a="home">回店裡</button><h2>自由換錢桌</h2></div>
@@ -967,15 +971,15 @@ const A={
  check(){const q=S.q[S.i],s=sum(S.tray),d=q.target-s,n=S.tray.length;
   judge(d===0&&(!q.n||n===q.n),kid()?(!d?`總共${s}元，對了！可是要剛好${q.n}個，你放了${n}個。`:q.base?`你數到${q.base+s}了，${d>0?`要數到${q.paid}才可以，再放一些。`:`超過${q.paid}了，拿一些回來。`}`:d>0?`現在有${s}元，還不夠，再放一些。`:`現在有${s}元，太多了，拿一些回來。`):d?(q.k==='change'?`想想看：從${q.price}元數到${q.paid}元，中間差多少？你放的錢${d>0?'太少':'太多'}了。`:`你放了${s}元，${d>0?'還差'+d:'多了'+-d}元。`):`總共${s}元沒錯！可是你用了${n}個，要剛好${q.n}個。${n<q.n?'把一個大的換成小的試試。':'把幾個小的換成大的試試。'}`,!q.n&&n===q.demo.length)},
  next(){if(S.i+1<S.q.length){S.i++;S.tries=0;S.cnt=[];S.bad=[];S.tray=[...(S.q[S.i].pre||[])];S.fb=null;go();return tell(S.q[S.i].say)}
-  const r=S.ok.filter(x=>x).length,F=S.lv===6;S.got=kid()?3:F?(r===10?3:r>=8?2:r>=6?1:0):(S.first===5?3:r>=4?2:r>=3?1:0);
-  P.stars[S.lv]=Math.max(P.stars[S.lv]||0,S.got);P.pts+=S.pts;if(S.got===3){P.cnt=P.cnt||{};P.cnt[S.lv]=(P.cnt[S.lv]||0)+1}if(F)P.best=Math.max(P.best,S.pts);save();S.v='end';if(S.got)beep(523,659,784,1047);go();tell(S.got===3?`${kid()?'全部完成':F?'測驗通過，滿分':'過關了，3顆星'}！送你一張${ITEM[S.lv][0]}貼紙！`:S.got?`${F?'測驗通過':'過關了'}！你得到${S.got}顆星。`:'差一點點，再玩一次就更厲害了！')},
+  const r=S.ok.filter(x=>x).length,F=S.lv===6;S.got=kid()?(S.first===S.q.length?3:0):F?(r===10?3:r>=8?2:r>=6?1:0):(S.first===5?3:r>=4?2:r>=3?1:0);
+  P.stars[S.lv]=Math.max(P.stars[S.lv]||0,S.got);P.pts+=S.pts;if(S.got===3){P.cnt=P.cnt||{};P.cnt[S.lv]=(P.cnt[S.lv]||0)+1}if(F)P.best=Math.max(P.best,S.pts);save();S.v='end';if(S.got)beep(523,659,784,1047);go();tell(S.got===3?`${kid()?'全部完成':F?'測驗通過，滿分':'過關了，3顆星'}！送你一張${ITEM[S.lv][0]}貼紙！`:S.got?`${F?'測驗通過':'過關了'}！你得到${S.got}顆星。這次有答錯，沒有貼紙。再接再厲，全部答對就有貼紙！`:kid()?'這一關玩完了！這次有答錯，所以沒有貼紙。再接再厲，再玩一次，全部答對就有貼紙！':'差一點點。再接再厲，再玩一次！')},
  say(){speak(S.q[S.i].say)},
  desk(v){S={v:'desk',d:[+v],sel:null,moved:0};go();tell(`這裡有${v}元。點一個錢，把它換小。`)},
  sel(i){S.sel=S.sel===+i?null:+i;draw();if(S.sel!=null)tell(`這是${S.d[i]}元。${S.d[i]===1?'最小了，不能再換小。':'要換成什麼？'}`)},
  split(a,n){S.d.splice(S.sel,1,...rep(+a,+n));S.d.sort((x,y)=>y-x);S.sel=null;S.moved=1;beep(700,600,520);draw();tell(`換成${n}個${a}元。總共還是${sum(S.d)}元！`)},
  merge(a,n,b){for(let k=0;k<+n;k++)S.d.splice(S.d.indexOf(+a),1);S.d.push(+b);S.d.sort((x,y)=>y-x);S.sel=null;S.moved=1;beep(520,600,700);draw();tell(`換成1個${b}元。總共還是${sum(S.d)}元！`)},
  test(){speak('你好，我是貓咪老闆。這是5元。')},
- stick(i){const e=app.querySelector(`[data-a="stick:${i}"]`),y=P.stars[i]===3;e.classList.remove('hop');void e.offsetWidth;if(y)e.classList.add('hop');beep(y?880:400);tell(y?`${ITEM[i][0]}！你有${(P.cnt||{})[i]||1}張。`:`這張是${ITEM[i][0]}，${i<7?`在「${LV[i].n}」拿到3顆星`:`玩完「${LV[i].n}」`}，就送你。`)},
+ stick(i){const e=app.querySelector(`[data-a="stick:${i}"]`),y=P.stars[i]===3;e.classList.remove('hop');void e.offsetWidth;if(y)e.classList.add('hop');beep(y?880:400);tell(y?`${ITEM[i][0]}！你有${(P.cnt||{})[i]||1}張。`:`這張是${ITEM[i][0]}，${i<7?`在「${LV[i].n}」拿到3顆星`:`「${LV[i].n}」全部答對`}，就送你。`)},
  all(){P.all=!P.all;save();draw()},mute(){P.mute=!P.mute;save();beep(660);draw()},
  wipe(){if(!wipe){wipe=true;return draw()}wipe=false;P={stars:{},cnt:{},pts:0,best:0,stat:{},all:false,mute:P.mute,mode:P.mode};save();draw()}
 };
@@ -1004,12 +1008,14 @@ ${[[-330,'#f4b942',7],[-150,'#79b8de',3],[30,'#f29a86',8],[500,'#79b8de',13],[68
 <svg x="252" y="128" width="216" height="213" viewBox="0 0 140 138">${catG('happy')}</svg></svg>`;
 
 const badge=l=>P.cnt[l.id]?svg(STICK(l.st)[1],'已得到貼紙','got'):'';
+/* 整關每一題都第一次就答對，才有貼紙 */
+const perfect=()=>S.first===S.q.length;
 const V={
 home(){const g=GRADES[P.g],c=coinP(),cs=c.stars||{},won=[...Array(23).keys()].filter(i=>cs[i]===3);
  return scene()+`<main><div class="intro"><div><h1>貓咪數學街</h1><p>選一間店，進去玩數學</p></div><button id="me" data-a="who" aria-label="換人玩"><span class="av">${USERS.avatar(USERS.me().av)}</span><b>${USERS.esc(USERS.me().name)}</b></button></div>
  <div class="tabs">${GRADES.map((x,i)=>`<button data-a="grade:${i}" aria-pressed="${P.g===i}">${x.n}</button>`).join('')}</div>
  <div class="tiles">${g.units.map(([id,n],i)=>{const L=UNITS[id],coin=id==='g1b-7',on=L||coin,k=L?L.filter(l=>P.cnt[l.id]).length:0;return`<button class="shop" data-a="unit:${id}" ${on?'':'disabled'}><span class="pic">${UPIC[id]}</span><span>${i+1}. ${n}<br><small>${coin?`貼紙 ${won.length} / 23`:L?`貼紙 ${k} / ${L.length}`:'準備中'}</small></span>${L&&k===L.length?svg(ITEM[15][1],'全部完成','got'):''}</button>`}).join('')}</div>
- <h2>我的貼紙</h2><p>玩完一關送一張，再玩再送。點貼紙聽名字</p><p>一共收集了 ${ALL().filter(l=>P.cnt[l.id]).length+won.length} 種</p>
+ <h2>我的貼紙</h2><p>整關都沒有答錯，就送一張。點貼紙聽名字</p><p>一共收集了 ${ALL().filter(l=>P.cnt[l.id]).length+won.length} 種</p>
  <div class="stick">${g.units.flatMap(([id])=>UNITS[id]||[]).map(l=>`<button data-a="stick:${l.id}" class="${P.cnt[l.id]?'':'no'}">${svg(STICK(l.st)[1],STICK(l.st)[0])}${P.cnt[l.id]?`<em>${P.cnt[l.id]} 張</em>`:''}</button>`).join('')}${won.map(i=>`<button data-a="coinst:${i}">${svg(ITEM[i][1],ITEM[i][0])}<em>${(c.cnt||{})[i]||1} 張</em></button>`).join('')}</div>
  <details id="adult"><summary>給大人看：學習狀況與設定</summary><div><p>${USERS.esc(USERS.me().name)}第一次就答對的比例</p>${ALL().filter(l=>P.stat[l.id]).map(l=>{const[a,b]=P.stat[l.id];return`<div class="bar"><span>${uname(l.id.split('-').slice(0,2).join('-')).slice(0,4)}：${l.n}</span><span><u style="width:${a/b*100}%"></u></span><span>${a} / ${b} 題</span></div>`}).join('')||'<p>玩過的關卡會顯示在這裡。</p>'}<p>錢幣單元的紀錄，請到「錢幣」裡面看。</p>
  <div class="row" style="margin-top:14px"><button class="btn plain" data-a="mute">聲音：${P.mute?'關':'開'}</button>${tts?'<button class="btn plain" data-a="test">試聽語音</button>':'<span>這台裝置不支援語音</span>'}<button class="btn plain" data-a="wipe">${wipe?'確定清除？再按一次':'清除紀錄（不含錢幣）'}</button></div></div></details></main>`},
@@ -1027,8 +1033,9 @@ play(){const q=S.q[S.i],done=S.fb&&S.fb.done;let b='';
  if(q.t==='split'){const side=r=>`<div class="plate"><div class="objs">${rng(0,q.n-1).filter(i=>S.m.includes(i)===r).map(i=>`<button data-a="mark:${i}" ${done?'disabled':''} aria-label="移到另一盤">${objOf(q.k)}</button>`).join('')}</div></div>`;b+=`<div class="two">${side(false)}${side(true)}</div>${done?'':ok(S.m.length)}`}
  return`<main><div class="top"><button class="btn plain" data-a="unit:${S.u}" aria-label="離開">${ic('home')}</button><div class="dots" role="img" aria-label="第 ${S.i+1} 題，共 ${S.q.length} 題">${S.q.map((_,i)=>`<i class="${i<S.i||(i===S.i&&done)?'y':i===S.i?'c':''}"></i>`).join('')}</div></div>
  <div class="ask"><button class="catb" data-a="say" aria-label="再聽一次題目">${cat(S.fb?(S.fb.good?'happy':'oops'):'')}</button><div class="bub"><h2>${q.say}</h2><button class="btn alt" data-a="say">${ic('say')}再聽一次</button></div></div>
- <div class="card">${b}</div>${S.fb?`<div class="fb ${S.fb.good?'':'no'}" id="fb"><h2>${S.fb.h}</h2><p>${S.fb.p}</p>${done?`<button class="btn" data-a="next" style="margin-top:10px">${ic('go')}${S.i+1<S.q.length?'下一題':'拿貼紙'}</button>`:''}</div>`:''}</main>`},
-end(){const l=UNITS[S.u][S.l],s=STICK(l.st),more=S.l+1<UNITS[S.u].length;return`<main><div class="card end">${cat('happy')}<h1>全部完成！</h1><p>第一次就答對 ${S.first} 題，一共 ${S.q.length} 題</p>${svg(s[1],s[0],'prize')}<p>得到「${s[0]}」貼紙，現在有 ${P.cnt[l.id]} 張</p>
+ <div class="card">${b}</div>${S.fb?`<div class="fb ${S.fb.good?'':'no'}" id="fb"><h2>${S.fb.h}</h2><p>${S.fb.p}</p>${done?`<button class="btn" data-a="next" style="margin-top:10px">${ic('go')}${S.i+1<S.q.length?'下一題':perfect()?'拿貼紙':'看成績'}</button>`:''}</div>`:''}</main>`},
+end(){const l=UNITS[S.u][S.l],s=STICK(l.st),more=S.l+1<UNITS[S.u].length;if(!perfect())return`<main><div class="card end">${cat('')}<h1>再接再厲！</h1><p>第一次就答對 ${S.first} 題，一共 ${S.q.length} 題</p>${svg(s[1],s[0],'prize yet')}<p>全部都答對，就能拿到這張貼紙</p>
+ <div class="row"><button class="btn" data-a="start:${S.u}:${S.l}">${ic('again')}再玩一次</button>${more?`<button class="btn alt" data-a="start:${S.u}:${S.l+1}">${ic('go')}下一關</button>`:''}<button class="btn plain" data-a="unit:${S.u}">${ic('home')}回去</button></div></div></main>`;return`<main><div class="card end">${cat('happy')}<h1>全部完成！</h1><p>第一次就答對 ${S.first} 題，一共 ${S.q.length} 題</p>${svg(s[1],s[0],'prize')}<p>得到「${s[0]}」貼紙，現在有 ${P.cnt[l.id]} 張</p>
  <div class="row">${more?`<button class="btn" data-a="start:${S.u}:${S.l+1}">${ic('go')}下一關</button>`:''}<button class="btn alt" data-a="start:${S.u}:${S.l}">${ic('again')}再玩一次</button><button class="btn plain" data-a="unit:${S.u}">${ic('home')}回去</button></div></div></main>`},
 coins(){return''},who(){return''}
 };
@@ -1068,9 +1075,10 @@ const A={
   if(q.t==='split')return judge(S.m.length===q.want,S.m.length<q.want?'右邊還不夠，再分一些過去。':'右邊太多了，點一下拿回左邊。');
   judge([...S.m].sort((a,b)=>a-b).join()===q.need.join())},
  next(){if(S.i+1<S.q.length){S.i++;fresh();go();return tell(S.q[S.i].say)}
+  if(!perfect()){S.v='end';beep(523,587);go();return tell('這一關玩完了！這次有答錯，所以沒有貼紙。再接再厲，再玩一次，全部答對就有貼紙！')}
   const L=UNITS[S.u],had=L.every(l=>P.cnt[l.id]);P.cnt[S.id]=(P.cnt[S.id]||0)+1;save();S.v='end';beep(523,659,784,1047);go();
   tell(`全部完成！送你一張${STICK(L[S.l].st)[0]}貼紙！`+(!had&&L.every(l=>P.cnt[l.id])?`${uname(S.u)}全部完成了，再送你一頂皇冠！`:''))},
- stick(id){const l=ALL().find(x=>x.id===id),e=app.querySelector(`[data-a="stick:${id}"]`),n=P.cnt[id];e.classList.remove('hop');void e.offsetWidth;if(n)e.classList.add('hop');beep(n?880:400);tell(n?`${STICK(l.st)[0]}！你有${n}張。`:`這張是${STICK(l.st)[0]}。玩完${uname(id.split('-').slice(0,2).join('-'))}的「${l.n}」，就送你。`)},
+ stick(id){const l=ALL().find(x=>x.id===id),e=app.querySelector(`[data-a="stick:${id}"]`),n=P.cnt[id];e.classList.remove('hop');void e.offsetWidth;if(n)e.classList.add('hop');beep(n?880:400);tell(n?`${STICK(l.st)[0]}！你有${n}張。`:`這張是${STICK(l.st)[0]}。${uname(id.split('-').slice(0,2).join('-'))}的「${l.n}」，全部答對就送你。`)},
  coinst(i){const e=app.querySelector(`[data-a="coinst:${i}"]`);e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop');beep(880);tell(ITEM[i][0]+`！你有${(coinP().cnt||{})[i]||1}張。`)},
  mute(){P.mute=!P.mute;save();beep(660);draw()},test(){speak('你好，我是貓咪老闆。我們來玩數學吧！')},
  wipe(){if(!wipe){wipe=true;return draw()}wipe=false;P={cnt:{},stat:{},g:P.g,mute:P.mute};save();draw()}
@@ -1085,7 +1093,7 @@ hot?.ready?hot.ready(start):start(hot?.data);
 <script>
 /* 離線外殼：下載遊戲到手機、顯示進度、告訴大人現在能不能離線。遊戲本身不知道有這一段。 */
 {
-const V='2267f9e1',FILES={"index.html": 192674, "huninn.woff2": 139216, "manifest.webmanifest": 331, "icon-180.png": 10120, "icon-512.png": 35543},NAME='math-street-'+V,WAIT=20000;/* FILES：檔名 → 大小 */
+const V='6575d834',FILES={"index.html": 194334, "huninn.woff2": 139216, "manifest.webmanifest": 331, "icon-180.png": 10120, "icon-512.png": 35543},NAME='math-street-'+V,WAIT=20000;/* FILES：檔名 → 大小 */
 const bar=document.getElementById('net'),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,sw=navigator.serviceWorker;
 const el=(t,p)=>Object.assign(document.createElement(t),p);
 const show=(t,b,f)=>{bar.hidden=false;bar.replaceChildren(el('span',{textContent:t}));if(b)bar.append(el('button',{textContent:b,onclick:f}))};

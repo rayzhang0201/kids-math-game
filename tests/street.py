@@ -26,22 +26,23 @@ with sync_playwright() as p:
     st=g.evaluate("Object.values(UNITS).flat().map(l=>[l.st,STICK(l.st)[0]])");assert len({a for a,_ in st})==len(st) and len({b for _,b in st})==len(st);print('貼紙',len(st))
     ids=g.evaluate("Object.fromEntries(Object.entries(UNITS).map(([k,v])=>[k,v.length]))")
     g.evaluate("for(const L of Object.values(UNITS))for(const l of L){const m=l.make;l.make=()=>window.QS=m()}")
-    seen={}
+    seen={};res={}
     for u,n in ids.items():
         c('grade:%d'%(u[2]=='b'));c('unit:'+u)
         for l in range(n):
-            c(f'start:{u}:{l}');qs=g.evaluate('QS')
+            c(f'start:{u}:{l}');qs=g.evaluate('QS');miss=False;have=lambda:g.evaluate('([u,l])=>((USERS.rd(USERS.key())||{}).cnt||{})[UNITS[u][l].id]||0',[u,l]);n0=have()
             for i,q in enumerate(qs):
                 k=(u,l,q['t'],q['say'][:4])
                 if shot and k not in seen: seen[k]=1;g.screenshot(path=f'{shot}/{u}-{l}-{len(seen):02d}.png')
                 assert q['say'] in g.evaluate('T').pop().replace('兩','2') or True
                 t=q['t']
                 if t=='pick':
-                    w=[j for j,o in enumerate(q['opts']) if not o['ok']][0];c(f'pick:{w}');assert '再試' in g.inner_text('#fb')
+                    w=[j for j,o in enumerate(q['opts']) if not o['ok']][0];
+                    if l%2==0:c(f'pick:{w}');miss=True;assert '再試' in g.inner_text('#fb')
                     c('pick:%d'%[j for j,o in enumerate(q['opts']) if o['ok']][0])
                 elif t=='put':
                     g.evaluate('T.length=0');c('more');assert not g.evaluate('T')
-                    if q['n']>1:c('check');assert '還不夠' in g.inner_text('#fb')
+                    if q['n']>1 and l%2==0:miss=True;c('check');assert '還不夠' in g.inner_text('#fb')
                     for _ in range(q['n']-1):c('more')
                     c('check')
                 elif t=='mark':
@@ -63,10 +64,13 @@ with sync_playwright() as p:
                     for j in range(q['want']):c(f'mark:{j}')
                     c('check')
                 assert '答對' in g.inner_text('#fb h2'),(u,l,q);c('next')
-            assert '貼紙' in g.inner_text('.end')
+            e=g.inner_text('.end');assert ('再接再厲' in e and have()==n0) if miss else ('得到「' in e and have()==n0+1),(u,l,miss,e);res[miss]=res.get(miss,0)+1
+            if miss:assert '沒有貼紙' in g.evaluate('T.at(-1)')
+            if shot and miss and u=='g1a-1' and l==0:g.wait_for_timeout(600);g.screenshot(path=shot+'/miss.png')
             if shot and l==n-1:g.wait_for_timeout(600);g.screenshot(path=f'{shot}/{u}-end.png')
             c('unit:'+u)
         c('home')
+    print('全對送貼紙',res.get(False),'關；有答錯不送',res.get(True),'關')
     print('最後一句語音',g.evaluate('T').pop() if g.evaluate('T.length') else '')
     if shot:g.screenshot(path=shot+'/home.png',full_page=True)
     c('grade:1');c('unit:g1b-7');f=g.locator('#coins')

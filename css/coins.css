@@ -55,3 +55,5 @@ button.m{transition:transform .12s}button.m:active{transform:scale(.92)}button.m
 .fb{position:sticky;bottom:10px;margin-top:14px;border-radius:22px;padding:16px;background:#fff;color:#17302f;border:5px solid var(--yolk);box-shadow:0 8px 0 #0003}.fb.no{border-color:#ff9c8e}.fb.hint{position:static}.fb .pile{min-height:0;margin:10px 0;justify-content:flex-start;gap:6px}.fb h2{font-size:22px}
 .end{text-align:center}.end .stars{justify-content:center}.end .stars svg{width:72px;height:72px}.end .big{font-size:56px;line-height:1.1}.end>svg{width:150px}.end .row{justify-content:center;margin-top:18px}
 .total{text-align:center;font-size:40px;line-height:1.1;margin-bottom:12px}
+/* 還沒拿到的貼紙：只看得到影子 */
+.prize.yet{background:var(--soft)!important}.prize.yet>*{filter:brightness(0);opacity:.28}

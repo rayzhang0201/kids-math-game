@@ -139,7 +139,7 @@ home(){return scene()+`<main>${onHome?'<button class="btn alt" data-a="street" s
 ${P.mode<2?[[['入門',7,10],['再進一步',10,16]],[['學加法',16,19],['換錢和找錢',19,23]]][P.mode].map(([h,a,b])=>`<h2>${h}</h2><div class="tiles">${LV.slice(a,b).map((l,j)=>`<button data-a="start:${a+j}"><span class="pic">${PIC()[a+j-7]}</span>${l.n}${P.stars[a+j]?`<svg class="got" viewBox="0 0 100 100" role="img" aria-label="已完成">${ITEM[a+j][1]}</svg>`:''}</button>`).join('')}</div>`).join(''):''}
 <div id="levels">${LV.map((l,i)=>P.mode<2||i>6?'':`<button class="lv ${i===6?'final':''}" data-a="start:${i}" ${open(i)?'':'disabled'}><i>${i===6?'考':i+1}</i><span><b>${l.n}</b><span class="dim">${open(i)?l.d:'先過前一關'}${i===6&&P.best?`，最高 ${P.best} 分`:''}</span></span>${open(i)?stars(P.stars[i]||0):'未開放'}</button>`).join('')}</div>
 <div class="desk"><div><h2>自由換錢桌</h2><p>隨便換，看看總數會不會變</p></div><button class="btn alt" data-a="desk:${[10,50,100][P.mode]}">去換錢</button></div>
-<h2>我的貼紙</h2><p>${P.mode<2?'玩完一關送一張，再玩再送。點貼紙聽名字':'拿到 3 顆星，就送一張貼紙'}</p><div class="stick">${ITEM.map((t,i)=>(i<RNG[P.mode][0]||i>=RNG[P.mode][1])&&P.stars[i]!==3?'':`<button data-a="stick:${i}" class="${P.stars[i]===3?'':'no'}">${item(i)}${P.stars[i]===3?`<em>${(P.cnt||{})[i]||1} 張</em>`:''}</button>`).join('')}</div>
+<h2>我的貼紙</h2><p>${P.mode<2?'整關都沒有答錯，就送一張。點貼紙聽名字':'拿到 3 顆星，就送一張貼紙'}</p><div class="stick">${ITEM.map((t,i)=>(i<RNG[P.mode][0]||i>=RNG[P.mode][1])&&P.stars[i]!==3?'':`<button data-a="stick:${i}" class="${P.stars[i]===3?'':'no'}">${item(i)}${P.stars[i]===3?`<em>${(P.cnt||{})[i]||1} 張</em>`:''}</button>`).join('')}</div>
 <details id="adult"><summary>給大人看：學習狀況與設定</summary><div><p>第一次就答對的比例</p>${LV.slice(RNG[P.mode][0],RNG[P.mode][1]-1).map(l=>{const[a,b]=P.stat[l.k]||[0,0];return`<div class="bar"><span>${l.n}</span><span><u style="width:${b?a/b*100:0}%"></u></span><span>${b?a+' / '+b+' 題':'還沒玩'}</span></div>`}).join('')}
 <div class="row" style="margin-top:14px">${P.mode<2?'':`<button class="btn plain" data-a="all">${P.all?'恢復依序闖關':'開放全部關卡'}</button>`}<button class="btn plain" data-a="mute">聲音：${P.mute?'關':'開'}</button>${tts?'<button class="btn plain" data-a="test">試聽語音</button>':'<span>這台裝置不支援語音</span>'}<button class="btn plain" data-a="wipe">${wipe?'確定清除？再按一次':'清除紀錄'}</button></div></div></details></main>`},
 play(){const q=S.q[S.i],done=S.fb&&S.fb.done,F=S.lv===6;
@@ -155,10 +155,10 @@ play(){const q=S.q[S.i],done=S.fb&&S.fb.done,F=S.lv===6;
  <div class="card">${b}</div>
  ${S.fb?`<div class="fb ${S.fb.good?'':'no'} ${done?'':'hint'}" id="fb"><h2>${S.fb.h}</h2><p>${S.fb.p}</p>${done&&!S.fb.good||S.fb.demo?`<div class="pile">${pile(q.demo,.62)}</div>`:''}${done?`<button class="btn" data-a="next" style="margin-top:10px">${ic('go')}${S.i+1<S.q.length?'下一題':'看成績'}</button>`:''}</div>`:''}</main>`},
 end(){const F=S.lv===6,n=S.got,r=S.ok.filter(x=>x).length,miss=[...new Set(S.q.filter((q,i)=>!S.ok[i]).map(q=>LV.find(l=>l.k===q.k).n))];
- return`<main class="${kid()?'kid':''}"><div class="card end">${cat(n?'happy':'')}<h1>${n?(F?'測驗通過！':kid()?'全部完成！':'過關了！'):'差一點點'}</h1>${stars(n)}<p class="big">${S.pts} 分</p><p>${S.q.length} 題${kid()?`都完成了，第一次就答對 ${S.first} 題`:`答對 ${r} 題`}${n?'':`，答對 ${F?6:3} 題就過關`}</p>
- ${n===3?`<div style="margin-top:10px"><svg class="prize" viewBox="0 0 100 100" width="140" style="background:#095c59;border-radius:24px;padding:12px">${ITEM[S.lv][1]}</svg><p>得到「${ITEM[S.lv][0]}」貼紙</p></div>`:''}
+ return`<main class="${kid()?'kid':''}"><div class="card end">${cat(n?'happy':'')}<h1>${n<3&&(kid()||n)?'再接再厲！':n?(F?'測驗通過！':kid()?'全部完成！':'過關了！'):'差一點點'}</h1>${kid()&&!n?'':stars(n)}<p class="big">${S.pts} 分</p><p>${S.q.length} 題${kid()?`都完成了，第一次就答對 ${S.first} 題`:`答對 ${r} 題`}${n?(n<3?'，過關了':''):kid()?'':`，答對 ${F?6:3} 題就過關`}</p>
+ ${n===3?`<div style="margin-top:10px"><svg class="prize" viewBox="0 0 100 100" width="140" style="background:#095c59;border-radius:24px;padding:12px">${ITEM[S.lv][1]}</svg><p>得到「${ITEM[S.lv][0]}」貼紙</p></div>`:`<div style="margin-top:10px"><svg class="prize yet" viewBox="0 0 100 100" width="140" style="border-radius:24px;padding:12px">${ITEM[S.lv][1]}</svg><p>全部都答對，就能拿到這張貼紙</p></div>`}
  ${F&&miss.length?`<p style="margin-top:10px">可以再練習：${miss.join('、')}</p>`:''}
- <div class="row">${n&&![6,15,22].includes(S.lv)?`<button class="btn" data-a="start:${S.lv+1}">${ic('go')}下一關</button>`:''}<button class="btn alt" data-a="start:${S.lv}">${ic('again')}再玩一次</button><button class="btn plain" data-a="home">${ic('home')}回店裡</button></div></div></main>`},
+ <div class="row">${(n||kid())&&![6,15,22].includes(S.lv)?`<button class="btn" data-a="start:${S.lv+1}">${ic('go')}下一關</button>`:''}<button class="btn alt" ${n<3?'style="order:-1"':''} data-a="start:${S.lv}">${ic('again')}再玩一次</button><button class="btn plain" data-a="home">${ic('home')}回店裡</button></div></div></main>`},
 desk(){const D=S.d,c=v=>D.filter(x=>x===v).length,sp={5:[[1,5]],10:[[5,2],[1,10]],50:[[10,5],[5,10]],100:[[50,2],[10,10]]},v=S.sel==null?0:D[S.sel];
  const up=[[1,5,5],[5,2,10],[10,5,50],[50,2,100]].filter(([a,n])=>c(a)>=n);
  return`<main><div class="top"><button class="btn plain" data-a="home">回店裡</button><h2>自由換錢桌</h2></div>
@@ -196,15 +196,15 @@ const A={
  check(){const q=S.q[S.i],s=sum(S.tray),d=q.target-s,n=S.tray.length;
   judge(d===0&&(!q.n||n===q.n),kid()?(!d?`總共${s}元，對了！可是要剛好${q.n}個，你放了${n}個。`:q.base?`你數到${q.base+s}了，${d>0?`要數到${q.paid}才可以，再放一些。`:`超過${q.paid}了，拿一些回來。`}`:d>0?`現在有${s}元，還不夠，再放一些。`:`現在有${s}元，太多了，拿一些回來。`):d?(q.k==='change'?`想想看：從${q.price}元數到${q.paid}元，中間差多少？你放的錢${d>0?'太少':'太多'}了。`:`你放了${s}元，${d>0?'還差'+d:'多了'+-d}元。`):`總共${s}元沒錯！可是你用了${n}個，要剛好${q.n}個。${n<q.n?'把一個大的換成小的試試。':'把幾個小的換成大的試試。'}`,!q.n&&n===q.demo.length)},
  next(){if(S.i+1<S.q.length){S.i++;S.tries=0;S.cnt=[];S.bad=[];S.tray=[...(S.q[S.i].pre||[])];S.fb=null;go();return tell(S.q[S.i].say)}
-  const r=S.ok.filter(x=>x).length,F=S.lv===6;S.got=kid()?3:F?(r===10?3:r>=8?2:r>=6?1:0):(S.first===5?3:r>=4?2:r>=3?1:0);
-  P.stars[S.lv]=Math.max(P.stars[S.lv]||0,S.got);P.pts+=S.pts;if(S.got===3){P.cnt=P.cnt||{};P.cnt[S.lv]=(P.cnt[S.lv]||0)+1}if(F)P.best=Math.max(P.best,S.pts);save();S.v='end';if(S.got)beep(523,659,784,1047);go();tell(S.got===3?`${kid()?'全部完成':F?'測驗通過，滿分':'過關了，3顆星'}！送你一張${ITEM[S.lv][0]}貼紙！`:S.got?`${F?'測驗通過':'過關了'}！你得到${S.got}顆星。`:'差一點點，再玩一次就更厲害了！')},
+  const r=S.ok.filter(x=>x).length,F=S.lv===6;S.got=kid()?(S.first===S.q.length?3:0):F?(r===10?3:r>=8?2:r>=6?1:0):(S.first===5?3:r>=4?2:r>=3?1:0);
+  P.stars[S.lv]=Math.max(P.stars[S.lv]||0,S.got);P.pts+=S.pts;if(S.got===3){P.cnt=P.cnt||{};P.cnt[S.lv]=(P.cnt[S.lv]||0)+1}if(F)P.best=Math.max(P.best,S.pts);save();S.v='end';if(S.got)beep(523,659,784,1047);go();tell(S.got===3?`${kid()?'全部完成':F?'測驗通過，滿分':'過關了，3顆星'}！送你一張${ITEM[S.lv][0]}貼紙！`:S.got?`${F?'測驗通過':'過關了'}！你得到${S.got}顆星。這次有答錯，沒有貼紙。再接再厲，全部答對就有貼紙！`:kid()?'這一關玩完了！這次有答錯，所以沒有貼紙。再接再厲，再玩一次，全部答對就有貼紙！':'差一點點。再接再厲，再玩一次！')},
  say(){speak(S.q[S.i].say)},
  desk(v){S={v:'desk',d:[+v],sel:null,moved:0};go();tell(`這裡有${v}元。點一個錢，把它換小。`)},
  sel(i){S.sel=S.sel===+i?null:+i;draw();if(S.sel!=null)tell(`這是${S.d[i]}元。${S.d[i]===1?'最小了，不能再換小。':'要換成什麼？'}`)},
  split(a,n){S.d.splice(S.sel,1,...rep(+a,+n));S.d.sort((x,y)=>y-x);S.sel=null;S.moved=1;beep(700,600,520);draw();tell(`換成${n}個${a}元。總共還是${sum(S.d)}元！`)},
  merge(a,n,b){for(let k=0;k<+n;k++)S.d.splice(S.d.indexOf(+a),1);S.d.push(+b);S.d.sort((x,y)=>y-x);S.sel=null;S.moved=1;beep(520,600,700);draw();tell(`換成1個${b}元。總共還是${sum(S.d)}元！`)},
  test(){speak('你好，我是貓咪老闆。這是5元。')},
- stick(i){const e=app.querySelector(`[data-a="stick:${i}"]`),y=P.stars[i]===3;e.classList.remove('hop');void e.offsetWidth;if(y)e.classList.add('hop');beep(y?880:400);tell(y?`${ITEM[i][0]}！你有${(P.cnt||{})[i]||1}張。`:`這張是${ITEM[i][0]}，${i<7?`在「${LV[i].n}」拿到3顆星`:`玩完「${LV[i].n}」`}，就送你。`)},
+ stick(i){const e=app.querySelector(`[data-a="stick:${i}"]`),y=P.stars[i]===3;e.classList.remove('hop');void e.offsetWidth;if(y)e.classList.add('hop');beep(y?880:400);tell(y?`${ITEM[i][0]}！你有${(P.cnt||{})[i]||1}張。`:`這張是${ITEM[i][0]}，${i<7?`在「${LV[i].n}」拿到3顆星`:`「${LV[i].n}」全部答對`}，就送你。`)},
  all(){P.all=!P.all;save();draw()},mute(){P.mute=!P.mute;save();beep(660);draw()},
  wipe(){if(!wipe){wipe=true;return draw()}wipe=false;P={stars:{},cnt:{},pts:0,best:0,stat:{},all:false,mute:P.mute,mode:P.mode};save();draw()}
 };

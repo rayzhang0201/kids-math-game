@@ -102,3 +102,5 @@ details{background:var(--deep);border-radius:18px;padding:4px 18px}summary{min-h
 #foods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#foods button{aspect-ratio:1;border-radius:50%;overflow:hidden;padding:0;border:4px solid #0000}#foods button[aria-pressed=true]{border-color:var(--red)}
 #uname{font:inherit;font-size:22px;color:var(--ink);background:var(--soft);width:100%;min-height:54px;border:0;border-radius:16px;padding:0 16px;-webkit-user-select:text;user-select:text}#uname:focus{outline:4px solid var(--yolk)}#uname::placeholder{color:var(--dim)}
 #umsg{color:var(--red)}#umsg:empty{display:none}.kill{background:none;text-decoration:underline}#sure{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}#sure p{flex-basis:100%}#sure[hidden],.kill[hidden]{display:none}
+/* 還沒拿到的貼紙：只看得到影子 */
+.prize.yet{background:var(--soft)!important}.prize.yet>*{filter:brightness(0);opacity:.28}
