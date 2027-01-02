@@ -14,6 +14,7 @@
 - `js/units/index.js`：年級與單元目錄；`js/units/g1a-1.js` 等：一個單元一個檔
 - `js/coins.js`、`css/coins.css`：錢幣單元（原本的「換錢柑仔店」）；`coins/index.html` 可以單獨打開它
 - 不要用 iframe 放單元：正式網站上會卡在載入畫面
+- `js/write.js`：手寫板、數字辨識、描寫；`js/digits.js`：辨識模型參數（由 `tools/train_digits.py` 產生）；`css/write.css`
 - `js/users.js`：角色（名字、大頭貼、換人玩），做法和 snow-animal-puzzle 相同
 - `ios-offline/`：iPhone 離線版，安裝方法見裡面的 README
 - `tests/`：自動試玩
@@ -29,6 +30,13 @@
 - 整關每一題都第一次就答對，才送貼紙；有答錯就鼓勵「再接再厲」。已經拿到的貼紙不會收回。
 - 不要改掉存檔的名稱和關卡代號，否則孩子的貼紙會不見。
 
+## 手寫題
+
+- 答案是 0～99 的選擇題會自動改成手寫，每關最多 2 題，由 `PAD.mix` 處理，新單元不用另外寫。
+- 也可以直接出題：`PAD.trace(1,5)` 描數字、`PAD.hear(1,10)` 聽寫。
+- 辨識在裝置裡執行，不用網路。看不清楚、重寫、描不準都不算答錯；看得懂也要孩子按「對」才算作答。
+- 訓練資料：MNIST（Yann LeCun、Corinna Cortes、Christopher Burges，CC BY-SA 3.0），加上 `tools/strokes.json` 的台灣字形。
+
 ## 角色
 
 最多 12 個，全部存在這台裝置的瀏覽器，沒有 server，照片也不會上傳。
@@ -43,6 +51,7 @@
 ```
 python3 tests/street.py            # 整條街：檢查題目並玩完每一關
 python3 tests/users.py           # 角色、大頭貼、舊紀錄轉移
+python3 tests/write.py           # 手寫辨識與手寫題
 python3 tests/n.py            # 錢幣單元（另有 k.py、rnd.py、z2.py）
 ```
 

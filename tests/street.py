@@ -2,6 +2,7 @@
 用法：在專案根目錄執行 python3 tests/street.py [截圖資料夾]"""
 import os,sys,threading,http.server,functools
 from playwright.sync_api import sync_playwright
+from hand import write
 shot=sys.argv[1] if len(sys.argv)>1 else None
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
@@ -11,6 +12,7 @@ GEN='''()=>{const bad=[],out={};for(const [u,L] of Object.entries(UNITS))for(con
 for(let r=0;r<100;r++){const qs=l.make();if(qs.length!==(l.id.endsWith('-x')?8:5))bad.push(l.id+' 題數 '+qs.length);
  const ks=qs.map(q=>q.key||q.say);if(new Set(ks).size<ks.length)dup++;firsts.add(JSON.stringify(qs[0]));
  for(const q of qs){const e=m=>bad.push(l.id+' '+m+' '+q.say);if(JSON.stringify(q).match(/undefined|NaN|null/))e('壞資料');if(!q.why||!q.say)e('缺文字');
+  if(q.t==='write'||q.t==='trace'){const n=q.n,m=x=>q.say.match(x);let z;if(!Number.isInteger(n)||n<0||n>99||(n>9&&q.boxes!==2))e('手寫答案');if(q.t==='write'&&!q.tip)e('沒提示');if(q.say.startsWith('有幾')&&q.objs&&n!==q.objs.n)e('數量錯');if((z=m(/^(\\d+)加(\\d+)是多少/))&&n!==+z[1]+ +z[2])e('加錯');if((z=m(/^(\\d+)減(\\d+)是多少/))&&n!==z[1]-z[2])e('減錯')}
   if(q.t==='pick'){if(q.opts.filter(o=>o.ok).length!==1)e('答案數');if(new Set(q.opts.map(o=>o.h)).size!==q.opts.length)e('選項重複');if(q.opts.length<2)e('選項太少');if(q.opts.some(o=>!o.ok&&!o.tip)&&!q.tip&&!q.tip2)e('沒提示');
    const a=q.opts.find(o=>o.ok).h;const v=+a,m=x=>q.say.match(x);let z;if(q.say.startsWith('有幾')&&q.objs&&v!==q.objs.n)e('數量錯');if((z=m(/^(\\d+)加(\\d+)是多少/))&&v!==+z[1]+ +z[2])e('加錯');if((z=m(/^(\\d+)減(\\d+)是多少/))&&v!==z[1]-z[2])e('減錯');if((z=m(/有(\\d+).*(?:又放進|有)(\\d+).*(?:一共|合起來)/))&&!/算式/.test(q.say)&&!/^左邊/.test(q.say)&&v!==+z[1]+ +z[2])e('應用加');if((z=m(/有(\\d+).*(?:拿走|小豬)(\\d+).*還剩幾/))&&!/算式/.test(q.say)&&v!==z[1]-z[2])e('應用減');if((z=m(/有(\\d+)個.*有(\\d+)個。.*多幾個/))&&v!==z[1]-z[2])e('應用差');if(/^\\d+$/.test(a)&&q.opts.some(o=>+o.h<0))e('負數');const tips=(q.tip||'')+'|'+(q.tip2||'');if(/^\\d\\d+$/.test(a)&&new RegExp('(^|[^0-9])'+a+'([^0-9]|$)').test(tips)&&!new RegExp('(^|[^0-9])'+a+'([^0-9]|$)').test(q.say)&&a!=='10')e('提示洩漏答案')}
   if(q.t==='build'&&!(q.n>0&&q.n<100))e('積木數');if(q.t==='dial'&&!(q.want>0&&q.want<24&&(q.half||q.want%2===0)))e('時間');if(q.t==='order'&&[...q.opts].map(o=>o.r).sort().join()!=='0,1,2')e('順序');if(q.t==='put'&&!(q.n>0&&q.n<=10))e('放置數');if(q.t==='mark'&&!q.need.every(i=>q.cells[i]))e('位置');if(q.t==='split'&&!(q.want<q.n))e('分法')}}
@@ -26,7 +28,7 @@ with sync_playwright() as p:
     st=g.evaluate("Object.values(UNITS).flat().map(l=>[l.st,STICK(l.st)[0]])");assert len({a for a,_ in st})==len(st) and len({b for _,b in st})==len(st);print('貼紙',len(st))
     ids=g.evaluate("Object.fromEntries(Object.entries(UNITS).map(([k,v])=>[k,v.length]))")
     g.evaluate("for(const L of Object.values(UNITS))for(const l of L){const m=l.make;l.make=()=>window.QS=m()}")
-    seen={};res={}
+    seen={};res={};hand={}
     for u,n in ids.items():
         c('grade:%d'%(u[2]=='b'));c('unit:'+u)
         for l in range(n):
@@ -40,6 +42,9 @@ with sync_playwright() as p:
                     w=[j for j,o in enumerate(q['opts']) if not o['ok']][0];
                     if l%2==0:c(f'pick:{w}');miss=True;assert '再試' in g.inner_text('#fb')
                     c('pick:%d'%[j for j,o in enumerate(q['opts']) if o['ok']][0])
+                elif t in('write','trace'):
+                    if t=='write' and l%2==0:miss=True;write(g,(q['n']+3)%10);assert '再試' in g.inner_text('#fb')
+                    write(g,q['n'],confirm=t=='write');hand[t]=hand.get(t,0)+1
                 elif t=='put':
                     g.evaluate('T.length=0');c('more');assert not g.evaluate('T')
                     if q['n']>1 and l%2==0:miss=True;c('check');assert '還不夠' in g.inner_text('#fb')
@@ -70,7 +75,7 @@ with sync_playwright() as p:
             if shot and l==n-1:g.wait_for_timeout(600);g.screenshot(path=f'{shot}/{u}-end.png')
             c('unit:'+u)
         c('home')
-    print('全對送貼紙',res.get(False),'關；有答錯不送',res.get(True),'關')
+    print('手寫',hand);print('全對送貼紙',res.get(False),'關；有答錯不送',res.get(True),'關')
     print('最後一句語音',g.evaluate('T').pop() if g.evaluate('T.length') else '')
     if shot:g.screenshot(path=shot+'/home.png',full_page=True)
     c('grade:1');c('unit:g1b-7');f=g.locator('#coins')

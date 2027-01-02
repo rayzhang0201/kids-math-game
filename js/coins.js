@@ -112,7 +112,10 @@ const KG={
  mquiz(){return shuf(['join','mixc','mixc','pay2','big','part','chg1','pay2']).map(k=>({...one(KG[k]()),k}))},
  mix(){return shuf(['find','ones','five','more','plus5','tens','ten','enough']).map(k=>({...one(KG[k]()),k}))}
 };
-const make=l=>{
+/* 答案是多少元、幾個的選擇題，可以改成手寫 */
+const wr=q=>{if(q.t!=='pick'||!q.u||q.coin||q.sets||q.yn||q.grp||q.ans>99)return null;return{...q,t:'write',n:q.ans,boxes:q.opts.some(o=>o>9)?2:1,say:q.say+'寫寫看。'}};
+const make=l=>PAD.mix(make0(l),l===6||l===22?3:2,wr);
+const make0=l=>{
  if(l>6)return KG[LV[l].k]().map(q=>({k:LV[l].k,...q}));
  if(l<6){const p=pairs(),s=shuf(SWAP).slice(0,5).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);return[0,1,2,3,4].map(i=>({...G[LV[l].k](i,p[i],s[i]),k:LV[l].k}))}
  const p=pairs(),s=shuf(SWAP);
@@ -146,7 +149,7 @@ play(){const q=S.q[S.i],done=S.fb&&S.fb.done,F=S.lv===6;
  let b='';
  if(q.g!=null)b+=`<div class="goods">${item(q.g)}<span class="tag">${q.price}元</span>${q.paid?`<span>客人給</span>${few(q.paid).map(v=>m(v,q.paid===20?.7:.85)).join('')}`:''}</div>`;
  if(q.show)b+=`<div class="pile" style="margin-bottom:12px">${q.tap?coins(q.show,0):pile(q.show)}</div>`;
- if(q.t==='pick')b+=`${q.two?`<div class="two"><div class="pile">${coins(q.two[0],0)}</div>+<div class="pile">${coins(q.two[1],q.two[0].length)}</div></div>`:''}${q.tap?`<p class="heard">${q.quiet?'數過的點一下，做記號':S.cnt.length?`數到 ${sum(S.cnt.map(i=>all(q)[i]))} 元`:'點錢幣，跟著數'}</p>`:''}<div class="opts">${q.opts.map(o=>`<button data-a="pick:${o}" ${done||S.bad.includes(o)?'disabled':''} class="${done&&o===q.ans?'good':S.bad.includes(o)?'bad':''}">${q.yn?`<span aria-label="${o?'夠':'不夠'}" style="color:${o?'#1c8a4e':'#d23c2b'}">${ic(o?'ok':'no')}</span>`:q.sets?`<span class="pile">${pile(q.sets[o],q.sets[o].length>1?.85:1)}</span>`:q.coin?m(o,kid()&&o<100?1.25:1):q.grp?`<span class="pile">${pile(rep(1,o),.85)}</span>`:o+' '+q.u}</button>`).join('')}</div>`;
+ if(q.t==='pick'||q.t==='write')b+=`${q.two?`<div class="two"><div class="pile">${coins(q.two[0],0)}</div>+<div class="pile">${coins(q.two[1],q.two[0].length)}</div></div>`:''}${q.tap?`<p class="heard">${q.quiet?'數過的點一下，做記號':S.cnt.length?`數到 ${sum(S.cnt.map(i=>all(q)[i]))} 元`:'點錢幣，跟著數'}</p>`:''}${q.t==='write'?'<div id="pad"></div>':`<div class="opts">${q.opts.map(o=>`<button data-a="pick:${o}" ${done||S.bad.includes(o)?'disabled':''} class="${done&&o===q.ans?'good':S.bad.includes(o)?'bad':''}">${q.yn?`<span aria-label="${o?'夠':'不夠'}" style="color:${o?'#1c8a4e':'#d23c2b'}">${ic(o?'ok':'no')}</span>`:q.sets?`<span class="pile">${pile(q.sets[o],q.sets[o].length>1?.85:1)}</span>`:q.coin?m(o,kid()&&o<100?1.25:1):q.grp?`<span class="pile">${pile(rep(1,o),.85)}</span>`:o+' '+q.u}</button>`).join('')}</div>`}`;
  else b+=`<div class="tray">${S.tray.map((v,i)=>m(v,scale(S.tray.length),done?'':'take:'+i,i===fresh?'new':'')).join('')||'<span class="dim">點下面的錢，放進盤子</span>'}</div>
  <div class="sum"><span>${q.base?`從 ${q.base} 元數到 <b>${q.base+sum(S.tray)}元</b>`:`${S.tray.length} 個${q.sumOn||done?`，共 <b>${sum(S.tray)}元</b>`:'，自己加加看'}`}</span><button class="btn plain" data-a="clear" ${done||!S.tray.length?'disabled':''}>清空</button></div>
  ${done?'':`<div class="bank">${(q.bank||MON).map(v=>m(v,q.bank?(q.bank.length<3?1.5:1.15):1,'add:'+v)).join('')}</div><p class="dim" style="text-align:center">放錯了？點盤子裡的錢拿回來</p><div style="text-align:center;margin-top:12px"><button class="btn" data-a="check" ${S.tray.length?'':'disabled'}>${ic('ok')}我好了</button></div>`}`;
@@ -169,12 +172,13 @@ desk(){const D=S.d,c=v=>D.filter(x=>x===v).length,sp={5:[[1,5]],10:[[5,2],[1,10]
  <div class="row" style="margin-top:16px"><span>重新開始：</span>${[[5,10],[10,50],[10,50,100]][P.mode].map(x=>`<button class="btn plain" data-a="desk:${x}">${x}元</button>`).join('')}</div></main>`}
 };
 let app=null,onHome=null;
-const draw=()=>{const a=document.activeElement?.dataset?.a,o=document.getElementById('adult')?.open;app.innerHTML=V[S.v]();const d=document.getElementById('adult');if(d&&o)d.open=true;if(a){const e=app.querySelector(`[data-a="${a}"]:not(:disabled)`);e&&e.focus({preventScroll:true})}fresh=-1};
+const draw=()=>{const a=document.activeElement?.dataset?.a,o=document.getElementById('adult')?.open;app.innerHTML=V[S.v]();const d=document.getElementById('adult');if(d&&o)d.open=true;if(a){const e=app.querySelector(`[data-a="${a}"]:not(:disabled)`);e&&e.focus({preventScroll:true})}fresh=-1;
+ const el=app.querySelector('#pad');if(el){const q=S.q[S.i];PAD.mount(el,S.w??={},q,{done:!!S.fb?.done,guide:S.tries>2,answer:n=>A.pick(n),talk:tell,beep})}};
 const go=()=>{draw();scrollTo(0,0)};
 
 const judge=(good,tip,bonus)=>{const q=S.q[S.i],F=S.lv===6;S.tries++;
  if(S.tries===1){const s=P.stat[q.k]||[0,0];P.stat[q.k]=[s[0]+(good?1:0),s[1]+1]}
- if(kid()){const h2=mid()&&!good&&S.tries>1;if(h2&&q.tip2)tip=q.tip2;if(good){S.ok[S.i]=1;S.pts+=10;if(S.tries===1)S.first++;S.fb={good:1,done:1,h:'答對了！'+['好棒！','真厲害！','太好了！'][R(0,2)],p:q.why+'。'};beep(660,880,1100)}else{S.fb={good:0,done:0,h:'再試試看',p:tip,demo:h2&&q.t==='tray'};beep(440)}
+ if(kid()){const h2=mid()&&!good&&S.tries>1;if(h2&&q.tip2)tip=q.tip2;if(good){S.ok[S.i]=1;S.pts+=10;if(S.tries===1)S.first++;S.fb={good:1,done:1,h:'答對了！'+['好棒！','真厲害！','太好了！'][R(0,2)],p:q.why+'。'};beep(660,880,1100)}else{S.fb={good:0,done:0,h:'再試試看',p:tip,demo:h2&&q.t==='tray'};if(q.t==='write'&&S.tries>2)S.fb.p=`答案是${q.ans}，跟著虛線寫一次。`;beep(440)}
   save();draw();document.getElementById('fb')?.scrollIntoView({block:'nearest'});return tell(S.fb.h+(good?'':'！')+S.fb.p)}
  if(good){let p=S.tries===1?10:5,x='';S.ok[S.i]=1;if(S.tries===1){S.first++;S.streak++}else S.streak=0;
   if(!F&&S.streak>=3){p+=2;x+=`連對 ${S.streak} 題，多 2 分。`}if(!F&&bonus){p+=3;x+='用最少的錢幣，多 3 分。'}
@@ -185,7 +189,7 @@ const judge=(good,tip,bonus)=>{const q=S.q[S.i],F=S.lv===6;S.tries++;
 const A={
  street(){try{speechSynthesis.cancel()}catch(e){}onHome()},
  home(){S={v:'home'};try{speechSynthesis.cancel()}catch(e){}go()},
- start(l){l=+l;S={v:'play',lv:l,i:0,q:make(l),tries:0,bad:[],tray:[],fb:null,ok:[],pts:0,first:0,streak:0,cnt:[]};S.tray=[...(S.q[0].pre||[])];go();tell(LV[l].n+'。'+S.q[0].say)},
+ start(l){l=+l;S={v:'play',lv:l,i:0,q:make(l),tries:0,bad:[],tray:[],w:{},fb:null,ok:[],pts:0,first:0,streak:0,cnt:[]};S.tray=[...(S.q[0].pre||[])];go();tell(LV[l].n+'。'+S.q[0].say)},
  mode(v){P.mode=+v;save();draw();tell(MODE[P.mode])},
  cnt(i){if(S.fb?.done)return;i=+i;const q=S.q[S.i];if(q.quiet){S.cnt=S.cnt.includes(i)?S.cnt.filter(j=>j!==i):[...S.cnt,i];beep(520);return draw()}if(S.cnt.includes(i))S.cnt=[];S.cnt.push(i);beep(520);draw();tell(sum(S.cnt.map(j=>all(q)[j]))+'')},
  pick(o){if(S.fb?.done)return;o=+o;const q=S.q[S.i];if(o!==q.ans)S.bad.push(o);
@@ -195,7 +199,7 @@ const A={
  clear(){S.tray=[...(S.q[S.i].pre||[])];S.fb=null;draw()},
  check(){const q=S.q[S.i],s=sum(S.tray),d=q.target-s,n=S.tray.length;
   judge(d===0&&(!q.n||n===q.n),kid()?(!d?`總共${s}元，對了！可是要剛好${q.n}個，你放了${n}個。`:q.base?`你數到${q.base+s}了，${d>0?`要數到${q.paid}才可以，再放一些。`:`超過${q.paid}了，拿一些回來。`}`:d>0?`現在有${s}元，還不夠，再放一些。`:`現在有${s}元，太多了，拿一些回來。`):d?(q.k==='change'?`想想看：從${q.price}元數到${q.paid}元，中間差多少？你放的錢${d>0?'太少':'太多'}了。`:`你放了${s}元，${d>0?'還差'+d:'多了'+-d}元。`):`總共${s}元沒錯！可是你用了${n}個，要剛好${q.n}個。${n<q.n?'把一個大的換成小的試試。':'把幾個小的換成大的試試。'}`,!q.n&&n===q.demo.length)},
- next(){if(S.i+1<S.q.length){S.i++;S.tries=0;S.cnt=[];S.bad=[];S.tray=[...(S.q[S.i].pre||[])];S.fb=null;go();return tell(S.q[S.i].say)}
+ next(){if(S.i+1<S.q.length){S.i++;S.tries=0;S.w={};S.cnt=[];S.bad=[];S.tray=[...(S.q[S.i].pre||[])];S.fb=null;go();return tell(S.q[S.i].say)}
   const r=S.ok.filter(x=>x).length,F=S.lv===6;S.got=kid()?(S.first===S.q.length?3:0):F?(r===10?3:r>=8?2:r>=6?1:0):(S.first===5?3:r>=4?2:r>=3?1:0);
   P.stars[S.lv]=Math.max(P.stars[S.lv]||0,S.got);P.pts+=S.pts;if(S.got===3){P.cnt=P.cnt||{};P.cnt[S.lv]=(P.cnt[S.lv]||0)+1}if(F)P.best=Math.max(P.best,S.pts);save();S.v='end';if(S.got)beep(523,659,784,1047);go();tell(S.got===3?`${kid()?'全部完成':F?'測驗通過，滿分':'過關了，3顆星'}！送你一張${ITEM[S.lv][0]}貼紙！`:S.got?`${F?'測驗通過':'過關了'}！你得到${S.got}顆星。這次有答錯，沒有貼紙。再接再厲，全部答對就有貼紙！`:kid()?'這一關玩完了！這次有答錯，所以沒有貼紙。再接再厲，再玩一次，全部答對就有貼紙！':'差一點點。再接再厲，再玩一次！')},
  say(){speak(S.q[S.i].say)},

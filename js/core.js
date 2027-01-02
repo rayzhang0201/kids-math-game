@@ -23,6 +23,7 @@ const UNITS={};
 /* dress 換裝主題：最後一個動物給小挑戰。例 'chef bear pig dog' */
 const unit=(id,levels,dress)=>{
  if(dress){const[d,...a]=dress.split(' ');levels.forEach((l,i)=>l.st=d+':'+a[i]);levels.prize=d+':'+a[levels.length]}
+ levels.forEach(l=>{const m=l.make;l.make=()=>PAD.mix(m())});/* 每關最多 2 題改成手寫 */
  const src=[...levels];
  levels.push({id:id+'-x',n:'小挑戰',st:levels.prize,pic:'<svg class="ob big" viewBox="0 0 100 100">'+ITEM[22][1]+'</svg>',make:()=>{const o=[];for(let i=0;o.length<8;i++){const l=src[i%src.length],q=one(l.make());if(!o.some(x=>(x.key||x.say)===(q.key||q.say))||i>60)o.push(q)}return shuf(o)}});
  UNITS[id]=levels};

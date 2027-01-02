@@ -1,4 +1,4 @@
-/* 畫面與流程。題目型別：pick 選一個、put 放剛好、mark 點出來、order 依序點、split 分兩盤、build 用十和一湊數、dial 撥時鐘 */
+/* 畫面與流程。題目型別：pick 選一個、put 放剛好、mark 點出來、order 依序點、split 分兩盤、build 用十和一湊數、dial 撥時鐘、write 手寫答案、trace 描數字（後兩種在 write.js） */
 {
 /* P：現在這個角色的紀錄 */
 let P;const load=()=>{P={cnt:{},stat:{},g:0,mute:false,...(USERS.me()&&USERS.rd(USERS.key()))}};load();
@@ -35,6 +35,7 @@ play(){const q=S.q[S.i],done=S.fb&&S.fb.done;let b='';
  if(q.objs)b+=`<div class="stage objs" style="--c:${Math.min(5,q.objs.n||9)}">${rng(0,(q.objs.list?q.objs.list.length:q.objs.n)-1).map(i=>`<button data-a="cnt:${i}" class="${S.m.includes(i)?'on':''}" aria-label="做記號">${objOf(q.objs.list?q.objs.list[i]:q.objs.k)}</button>`).join('')}</div>`;
  if(q.stage)b+=`<div class="stage">${q.stage}</div>`;
  if(q.t==='pick')b+=`<div class="opts" style="--k:${q.cols||2}">${q.opts.map((o,i)=>{const b=`<button data-a="pick:${i}" ${done||S.bad.includes(i)?'disabled':''} class="${done&&o.ok?'good':S.bad.includes(i)?'bad':''}">${o.h}</button>`;return o.v?`<div class="talk ${(q.cols||2)>1?'under':''}">${b}<button data-a="hear:${i}" aria-label="聽這個選項">${ic('say')}</button></div>`:b}).join('')}</div>`;
+ if(q.t==='write'||q.t==='trace')b+='<div id="pad"></div>';
  if(q.t==='order')b+=`<div class="opts order" style="--k:${q.cols||2}">${q.opts.map((o,i)=>`<button data-a="ord:${i}" ${done||S.m.includes(i)?'disabled':''} class="${S.m.includes(i)?'good':''}">${o.h}${S.m.includes(i)?`<b>${S.m.indexOf(i)+1}</b>`:''}</button>`).join('')}</div>`;
  if(q.t==='mark')b+=(q.pre||'')+`<div class="${q.grid?'cells':'line'}" style="--n:${q.grid||q.cells.length}">${q.cells.map((c,i)=>c===''?'<span></span>':`<button data-a="mark:${i}" ${done?'disabled':''} class="${done&&q.need.includes(i)?'good':S.m.includes(i)?'on':''}">${c}</button>`).join('')}</div>${q.one||done?'':ok(S.m.length)}`;
  if(q.t==='put')b+=`${q.ruler||''}<div class="${q.ruler?'ruler':'plate'}"><div class="${q.ruler?'':'objs'}">${rng(0,S.c-1).map(i=>`<button data-a="less" ${done?'disabled':''} class="${i===S.c-1&&S.nw?'new':''}" aria-label="拿回來">${objOf(q.k)}</button>`).join('')||'<span class="dim" style="grid-column:1/-1;text-align:center">盤子是空的</span>'}</div></div>${done?'':`<div class="ctl"><button class="addb" data-a="more" aria-label="放一個">${objOf(q.k)}</button><button class="btn" data-a="check" ${S.c?'':'disabled'}>${ic('ok')}我好了</button></div><p class="dim" style="text-align:center;margin-top:8px">點大圖放一個，點盤子裡的拿回來</p>`}`;
@@ -52,14 +53,16 @@ coins(){return''},who(){return''}
 const ok=on=>`<div class="ctl"><button class="btn" data-a="check" ${on?'':'disabled'}>${ic('ok')}我好了</button></div>`;
 
 const app=document.getElementById('app');
-const draw=()=>{const a=document.activeElement?.dataset?.a,o=document.getElementById('adult')?.open;app.innerHTML=V[S.v]();const d=document.getElementById('adult');if(d&&o)d.open=true;S.nw=0;if(a)app.querySelector(`[data-a="${a}"]:not(:disabled)`)?.focus({preventScroll:true});
+/* 手寫板；寫錯三次就給虛線，讓他跟著寫 */
+const pad=()=>{const el=app.querySelector('#pad');if(!el)return;const q=S.q[S.i];PAD.mount(el,S.w??={},q,{done:busy(),guide:S.tries>2,answer:n=>judge(n===q.n),talk:tell,beep})};
+const draw=()=>{const a=document.activeElement?.dataset?.a,o=document.getElementById('adult')?.open;app.innerHTML=V[S.v]();const d=document.getElementById('adult');if(d&&o)d.open=true;S.nw=0;if(a)app.querySelector(`[data-a="${a}"]:not(:disabled)`)?.focus({preventScroll:true});pad();
  const on=S.v==='coins',w=document.getElementById('users'),c=document.getElementById('coins');document.getElementById('css-app').media=on?'not all':'all';document.getElementById('css-coins').media=on?'all':'not all';
  if(on){if(!c.firstChild)COINS.mount(c,()=>A.home(),S.c,USERS.coinKey())}else c.innerHTML='';
  if(S.v!=='who')w.innerHTML='';else if(!w.firstChild)USERS.mount(w,()=>{load();A.home()},S.d)};
 const go=()=>{draw();scrollTo(0,0)};
-const fresh=()=>{S.tries=0;S.bad=[];S.m=[];S.c=0;S.fb=null};
+const fresh=()=>{S.tries=0;S.bad=[];S.m=[];S.c=0;S.fb=null;S.w={}};
 const judge=(good,tip)=>{const q=S.q[S.i];S.tries++;if(S.tries===1){const s=P.stat[S.id]||[0,0];P.stat[S.id]=[s[0]+(good?1:0),s[1]+1];if(good)S.first++}
- S.fb=good?{good:1,done:1,h:'答對了！'+one(['好棒！','真厲害！','太好了！']),p:q.why+'。'}:{h:'再試試看',p:S.tries>1&&q.tip2?q.tip2:tip||q.tip};
+ S.fb=good?{good:1,done:1,h:'答對了！'+one(['好棒！','真厲害！','太好了！']),p:q.why+'。'}:{h:'再試試看',p:q.t==='write'&&S.tries>2?`答案是${q.n}，跟著虛線寫一次。`:S.tries>1&&q.tip2?q.tip2:tip||q.tip};
  good?beep(660,880,1100):beep(440);save();draw();document.getElementById('fb').scrollIntoView({block:'nearest'});tell(S.fb.h+(good?'':'！')+S.fb.p)};
 const busy=()=>S.fb&&S.fb.done;
 const A={
@@ -67,8 +70,8 @@ const A={
  who(){S={v:'who'};go()},
  grade(i){P.g=+i;save();draw();tell(GRADES[P.g].n)},
  unit(id){if(id==='g1b-7')S={v:'coins'};else S={v:'unit',u:id};go();tell(id==='g1b-7'?'錢幣':uname(id)+'。選一關來玩吧！')},
- start(u,l){const L=UNITS[u][+l];S={v:'play',u,l:+l,id:L.id,q:L.make(),i:0,first:0};fresh();go();tell(L.n+'。'+S.q[0].say)},
- say(){speak(S.q[S.i].say)},
+ start(u,l){const L=UNITS[u][+l];S={v:'play',u,l:+l,id:L.id,q:L.make(),i:0,first:0};fresh();go();tell(L.n+'。'+(S.q[0].v||S.q[0].say))},
+ say(){const q=S.q[S.i];speak(q.v||q.say)},
  hear(i){speak(S.q[S.i].opts[+i].v)},
  bld(v){if(busy()||S.m.length>=24)return;S.m.push(+v);S.m.sort((a,b)=>b-a);S.fb=null;beep(520);draw()},
  unb(i){if(busy())return;S.m.splice(+i,1);S.fb=null;beep(400);draw()},
@@ -84,7 +87,7 @@ const A={
   if(q.t==='dial')return judge(S.c===q.want);
   if(q.t==='split')return judge(S.m.length===q.want,S.m.length<q.want?'右邊還不夠，再分一些過去。':'右邊太多了，點一下拿回左邊。');
   judge([...S.m].sort((a,b)=>a-b).join()===q.need.join())},
- next(){if(S.i+1<S.q.length){S.i++;fresh();go();return tell(S.q[S.i].say)}
+ next(){if(S.i+1<S.q.length){S.i++;fresh();go();return tell(S.q[S.i].v||S.q[S.i].say)}
   if(!perfect()){S.v='end';beep(523,587);go();return tell('這一關玩完了！這次有答錯，所以沒有貼紙。再接再厲，再玩一次，全部答對就有貼紙！')}
   const L=UNITS[S.u],had=L.every(l=>P.cnt[l.id]);P.cnt[S.id]=(P.cnt[S.id]||0)+1;save();S.v='end';beep(523,659,784,1047);go();
   tell(`全部完成！送你一張${STICK(L[S.l].st)[0]}貼紙！`+(!had&&L.every(l=>P.cnt[l.id])?`${uname(S.u)}全部完成了，再送你一頂皇冠！`:''))},

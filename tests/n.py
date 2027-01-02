@@ -1,9 +1,11 @@
 from playwright.sync_api import sync_playwright
+from hand import write
 import re
 import http.server,threading
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),Q);threading.Thread(target=srv.serve_forever,daemon=True).start()
+W=[0]
 with sync_playwright() as p:
     b=p.chromium.launch(); g=b.new_page(viewport={'width':390,'height':844}); errs=[]
     g.on('pageerror',lambda e:errs.append(str(e)))
@@ -22,7 +24,11 @@ with sync_playwright() as p:
                     if g.query_selector(f'[data-a="cnt:{k}"]'): c(f'cnt:{k}')
                 g.screenshot(path=f's{l}.png')
             V=lambda sel:g.eval_on_selector_all(sel,'e=>e.map(x=>+x.textContent)')
-            if g.query_selector('.opts'):
+            if g.query_selector('#pad'):
+                n=sum(V('.card .pile [data-a^=cnt]'));W[0]+=1
+                if rr%2:write(g,(n+3)%10);assert '再試' in g.inner_text('#fb')
+                write(g,n)
+            elif g.query_selector('.opts'):
                 os=g.eval_on_selector_all('.opts button','e=>e.map(x=>[x.dataset.a,[...x.querySelectorAll(".m")].map(y=>+y.textContent).reduce((a,b)=>a+b,0)||parseInt(x.textContent)])')
                 n=sum(V('.card .pile [data-a^=cnt]')) or 50
                 a=[k for k,v in os if v==n]; assert len(a)==1,(say,os); a=a[0]
@@ -45,9 +51,10 @@ with sync_playwright() as p:
         c('home')
     g.screenshot(path='h.png',full_page=True)
     t=g.evaluate('T'); print('\n'.join(dict.fromkeys(x for x in t[:0] if len(x)>4)))
-    k=len(t); c('mode:2'); c('start:0'); c('pick:'+g.eval_on_selector_all('.opts button','e=>e[0].dataset.a').split(':')[1]); c('home')
+    assert W[0]>5;print('中階手寫題',W[0]);k=len(t); c('mode:2'); c('start:0'); c('home')
     g.evaluate("localStorage.setItem('kam-a-tiam-v1',JSON.stringify({all:true,mode:2}))"); g.reload(); g.wait_for_timeout(400)
     print(errs,g.evaluate('localStorage.getItem("kam-a-tiam-v1")'),g.inner_text('body'), g.eval_on_selector_all('[data-a]','e=>e.map(x=>x.dataset.a+x.disabled)'))
     for l in (3,5):
         c(f'start:{l}'); c('add:1'); c('add:50'); c('check'); c('check'); print(g.evaluate('T').__str__()); g.evaluate('T.length=0'); g.screenshot(path=f'a{l}.png'); c('home')
     g.set_viewport_size({'width':360,'height':740}); print(g.evaluate('document.documentElement.scrollWidth'),errs)
+
